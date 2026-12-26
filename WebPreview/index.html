@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>StarForge — iPad RTS Playable Preview</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; background: #070b14; color: #eef6ff; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .panel {
+      background: linear-gradient(180deg, rgba(22, 31, 48, 0.96), rgba(11, 16, 26, 0.98));
+      border: 1px solid rgba(52, 200, 255, 0.38);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+    .cmd-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(72, 210, 255, 0.32);
+      transition: all 0.1s ease;
+    }
+    .cmd-btn:hover:not(:disabled) { background: rgba(56, 217, 255, 0.18); border-color: rgba(56, 217, 255, 0.8); }
+    .cmd-btn:active:not(:disabled) { transform: scale(0.96); }
+    .cmd-btn.active { background: #ffd166; color: #09101a; border-color: #fff; }
+    .cmd-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    canvas { display: block; touch-action: none; }
+  </style>
+</head>
+<body>
+  <div id="app" class="w-full h-full flex flex-col relative overflow-hidden">
+    <!-- TOP RESOURCE HUD -->
+    <div id="topHud" class="hidden z-20 flex items-center justify-between gap-2 px-3 py-1.5 bg-[#080d17]/95 border-b border-cyan-400/30">
+      <div class="flex items-center gap-2">
+        <span id="hudFactionBadge" class="px-2 py-0.5 rounded text-xs font-black mono bg-cyan-400 text-slate-950">VANGUARD</span>
+        <span id="hudMapName" class="text-xs font-bold text-slate-200 hidden sm:inline">绯红高地</span>
+      </div>
+      <div class="flex items-center gap-4 px-3 py-1 rounded-lg bg-slate-900/90 border border-cyan-400/30 mono text-xs">
+        <div class="flex items-center gap-1.5" title="Crystals">
+          <span class="text-cyan-400 font-black">◆</span>
+          <span id="resCrystals" class="font-black text-white">200</span>
+        </div>
+        <div class="flex items-center gap-1.5" title="Plasma Gas">
+          <span class="text-emerald-400 font-black">◉</span>
+          <span id="resGas" class="font-black text-white">0</span>
+        </div>
+        <div class="flex items-center gap-1.5" title="Supply">
+          <span class="text-amber-400 font-black">⬡</span>
+          <span id="resSupply" class="font-black text-amber-300">6/12</span>
+        </div>
+        <div class="hidden md:flex items-center gap-2 border-l border-slate-700 pl-3 text-slate-300">
+          <span id="hudUpgrades">⚔+0 🛡+0</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span id="hudTimer" class="mono text-xs font-bold px-2 py-1 rounded bg-slate-900 border border-slate-700">00:00</span>
+        <button id="btnSpeed" class="mono text-xs font-bold px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-cyan-400/30 text-amber-300">1.0×</button>
+        <button id="btnMute" class="text-xs font-bold px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600">🔊</button>
+        <button id="btnLang" class="mono text-xs font-bold px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600">中/EN</button>
+        <button id="btnMenu" class="text-xs font-bold px-2.5 py-1 rounded bg-rose-600/80 hover:bg-rose-500 text-white">菜单</button>
+      </div>
+    </div>
+
+    <!-- MAIN BATTLEFIELD VIEWPORT -->
+    <div id="stageWrap" class="flex-1 relative overflow-hidden bg-[#060911]">
+      <canvas id="gameCanvas" class="w-full h-full"></canvas>
+
+      <!-- Active Command Mode Pill -->
+      <div id="modeBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 font-black text-xs mono shadow-lg cursor-pointer"></div>
+
+      <!-- Alert Feed -->
+      <div id="alertFeed" class="absolute top-3 right-3 z-20 flex flex-col items-end gap-1.5 pointer-events-none"></div>
+
+      <!-- LAUNCH MENU OVERLAY -->
+      <div id="menuOverlay" class="absolute inset-0 z-30 flex items-center justify-center p-4 bg-gradient-to-br from-[#060a14]/95 via-[#0c1426]/95 to-[#080914]/95 overflow-y-auto">
+        <div class="panel rounded-2xl max-w-3xl w-full p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-cyan-400/25 pb-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-cyan-400 text-xl">✦</span>
+                <h1 class="text-2xl sm:text-3xl font-black tracking-wider mono text-white">STARFORGE</h1>
+                <span class="text-xs mono px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-300">iPad RTS Preview</span>
+              </div>
+              <p id="menuSubtitle" class="text-xs text-slate-400 mt-1">星际铸造 · 经典三族非对称即时战略（支持框选、双资源、迷雾、小地图、技能微操与 AI 对战）</p>
+            </div>
+            <button id="btnMenuLang" class="mono text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-cyan-400/40">切换 EN / 中文</button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="factionCards"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-3 rounded-xl bg-slate-900/75 border border-slate-700/80 space-y-2">
+              <div id="lblEnemyFaction" class="text-xs font-black mono text-rose-400">敌方 AI 阵营</div>
+              <div id="enemyFactionBtns" class="grid grid-cols-3 gap-1.5"></div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/75 border border-slate-700/80 space-y-2">
+              <div id="lblDifficulty" class="text-xs font-black mono text-amber-400">AI 难度</div>
+              <div id="diffBtns" class="grid grid-cols-3 gap-1.5"></div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-cyan-950/30 border border-cyan-400/25 text-xs text-slate-300 flex flex-wrap gap-x-5 gap-y-1">
+            <span>🖱️ <b>左键拖动</b>：绿色框选部队</span>
+            <span>🎯 <b>右键 / 选中后左键空地或敌军</b>：移动 / 集火 / 采矿</span>
+            <span>🗺️ <b>点击小地图 / WASD / 方向键</b>：切换视角</span>
+            <span>⌨️ <b>快捷键</b>：A 攻击移动 · S 停止 · B 建造 · 1-4 编队 · Space 回基地</span>
+          </div>
+
+          <div class="flex justify-end">
+            <button id="btnLaunch" class="px-7 py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black mono text-sm tracking-wide shadow-lg shadow-emerald-500/30 cursor-pointer">
+              🚀 启动实时战略战场
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ENDGAME OVERLAY -->
+      <div id="endOverlay" class="hidden absolute inset-0 z-40 flex items-center justify-center bg-black/75 p-4">
+        <div class="panel rounded-2xl max-w-md w-full p-6 text-center space-y-4">
+          <h2 id="endTitle" class="text-3xl font-black mono">VICTORY</h2>
+          <p id="endStats" class="text-xs text-slate-300 mono"></p>
+          <div class="flex gap-3 justify-center pt-2">
+            <button id="btnRematch" class="px-5 py-2.5 rounded-lg bg-amber-400 text-slate-950 font-black text-xs mono cursor-pointer">再来一局</button>
+            <button id="btnBackMenu" class="px-5 py-2.5 rounded-lg bg-slate-700 text-white font-bold text-xs mono cursor-pointer">返回大厅</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM CLASSIC 3-ZONE TACTICAL CONSOLE -->
+    <div id="bottomHud" class="hidden z-20 flex items-stretch gap-2 px-2 py-1.5 bg-[#080d17]/95 border-t border-cyan-400/35" style="height: 158px;">
+      <!-- LEFT: MINIMAP + QUICK PILLS -->
+      <div class="panel rounded-xl p-1.5 flex items-center gap-1.5 shrink-0">
+        <canvas id="minimapCanvas" width="164" height="126" class="rounded border border-cyan-400/50 cursor-crosshair"></canvas>
+        <div class="flex flex-col gap-1 w-12 h-full">
+          <button id="btnAllArmy" class="cmd-btn flex-1 rounded text-[10px] font-black mono text-cyan-300">全军</button>
+          <button id="btnIdleWorker" class="cmd-btn flex-1 rounded text-[10px] font-black mono text-amber-300">农民</button>
+          <button id="btnHome" class="cmd-btn flex-1 rounded text-[10px] font-black mono text-emerald-300">基地</button>
+          <button id="btnPanMode" class="cmd-btn flex-1 rounded text-[10px] font-black mono text-slate-200">框选</button>
+        </div>
+      </div>
+
+      <!-- CENTER: CONTROL GROUPS + SELECTION INSPECTOR -->
+      <div class="panel rounded-xl p-2 flex-1 min-w-0 flex flex-col gap-1.5">
+        <div class="flex items-center gap-1.5 text-[11px] mono">
+          <span class="text-slate-400 font-bold text-[10px]">SQUADS</span>
+          <div id="squadBar" class="flex items-center gap-1"></div>
+          <span class="ml-auto text-[10px] text-slate-400 hidden lg:inline">Shift+1~4 / 右键编队绑定</span>
+        </div>
+        <div id="inspectorBox" class="flex-1 min-h-0 flex items-center gap-3 overflow-hidden"></div>
+      </div>
+
+      <!-- RIGHT: 3x3 CLASSIC COMMAND CARD -->
+      <div class="panel rounded-xl p-1.5 w-[238px] sm:w-[264px] shrink-0 grid grid-cols-3 grid-rows-3 gap-1" id="cmdGrid"></div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // ===== Localization =====
+  let lang = 'zh';
+  const T = (en, zh) => (lang === 'zh' ? zh : en);
+
+  // ===== Procedural Web Audio SFX =====
+  let audioCtx = null;
+  let muted = false;
+  function playSfx(type) {
+    if (muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      if (type === 'select') {
+        osc.type = 'sine'; osc.frequency.setValueAtTime(760, now); osc.frequency.exponentialRampToValueAtTime(1120, now + 0.055);
+        gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.start(now); osc.stop(now + 0.065);
+      } else if (type === 'move') {
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(520, now); osc.frequency.setValueAtTime(760, now + 0.045);
+        gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.10);
+        osc.start(now); osc.stop(now + 0.11);
+      } else if (type === 'attack') {
+        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(420, now); osc.frequency.exponentialRampToValueAtTime(210, now + 0.11);
+        gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.start(now); osc.stop(now + 0.125);
+      } else if (type === 'laser') {
+        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(1240, now); osc.frequency.exponentialRampToValueAtTime(340, now + 0.06);
+        gain.gain.setValueAtTime(0.04, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+        osc.start(now); osc.stop(now + 0.07);
+      } else if (type === 'boom') {
+        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(135, now); osc.frequency.exponentialRampToValueAtTime(36, now + 0.22);
+        gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.start(now); osc.stop(now + 0.25);
+      } else if (type === 'ability') {
+        osc.type = 'sine'; osc.frequency.setValueAtTime(360, now); osc.frequency.exponentialRampToValueAtTime(1380, now + 0.18);
+        gain.gain.setValueAtTime(0.11, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.20);
+        osc.start(now); osc.stop(now + 0.21);
+      } else if (type === 'done') {
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(523, now); osc.frequency.setValueAtTime(659, now + 0.06); osc.frequency.setValueAtTime(784, now + 0.12);
+        gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.start(now); osc.stop(now + 0.23);
+      }
+    } catch {}
+  }
+
+  // ===== Faction & Unit Catalog =====
+  const FACTIONS = {
+    vanguard: {
+      id: 'vanguard', color: '#38d9ff', hull: '#58687c',
+      nameEn: 'Terran Vanguard', nameZh: '星际先锋',
+      subEn: 'Siege Tanks · Stimpack · Orbital Scan', subZh: '攻城重坦 · 兴奋超频 · 雷达扫描',
+      base: 'vBase', worker: 'vWorker', supply: 'vSupply', refinery: 'vRefinery',
+      t1: 'vBarracks', t2: 'vFactory', upg: 'vEngBay', turret: 'vTurret'
+    },
+    swarm: {
+      id: 'swarm', color: '#d966ff', hull: '#643258',
+      nameEn: 'Chitin Swarm', nameZh: '异星虫群',
+      subEn: 'Dual Skitters ×2 · Bio-Creep Speed · Regen', subZh: '双倍迅虫 · 菌毯加速 · 全军自愈',
+      base: 'sBase', worker: 'sWorker', supply: 'sSupply', refinery: 'sRefinery',
+      t1: 'sDen', t2: 'sSpire', upg: 'sEvo', turret: 'sSpine'
+    },
+    conclave: {
+      id: 'conclave', color: '#ffc93c', hull: '#b59448',
+      nameEn: 'Aether Conclave', nameZh: '以太星灵',
+      subEn: 'Plasma Shields · Instant Warp-In · Chrono Surge', subZh: '充能护盾 · 探针折跃 · 时空加速',
+      base: 'cBase', worker: 'cWorker', supply: 'cPylon', refinery: 'cAssim',
+      t1: 'cGate', t2: 'cRobo', upg: 'cForge', turret: 'cCannon'
+    }
+  };
+
+  const SPECS = {
+    // VANGUARD
+    vBase:     { f:'vanguard', en:'Command Nexus', zh:'指挥枢纽', bldg:true, base:true, hp:1400, sh:0, arm:2, r:40, sight:320, c:360, g:0, supOut:12, bt:18, train:['vWorker'], ab:'scan', hk:'C' },
+    vSupply:   { f:'vanguard', en:'Supply Depot', zh:'补给站', bldg:true, hp:400, sh:0, arm:1, r:24, sight:200, c:90, g:0, supOut:10, bt:8, hk:'S' },
+    vRefinery: { f:'vanguard', en:'Gas Refinery', zh:'瓦斯厂', bldg:true, ref:true, hp:500, sh:0, arm:1, r:28, sight:200, c:75, g:0, bt:9, hk:'R' },
+    vBarracks: { f:'vanguard', en:'Barracks', zh:'兵营', bldg:true, hp:900, sh:0, arm:1, r:34, sight:240, c:140, g:0, bt:11, train:['vTrooper','vMarauder'], hk:'B' },
+    vEngBay:   { f:'vanguard', en:'Eng. Bay', zh:'工程湾', bldg:true, upg:true, hp:700, sh:0, arm:1, r:30, sight:230, c:120, g:0, bt:10, hk:'E' },
+    vFactory:  { f:'vanguard', en:'Heavy Factory', zh:'重工厂', bldg:true, pre:'vBarracks', hp:1100, sh:0, arm:2, r:36, sight:250, c:150, g:75, bt:13, train:['vTank','vValkyrie'], hk:'F' },
+    vTurret:   { f:'vanguard', en:'Defense Turret', zh:'防御炮台', bldg:true, pre:'vEngBay', hp:360, sh:0, arm:1, r:22, sight:290, atk:18, rng:220, cd:0.75, c:110, g:0, bt:9, hk:'T', hitAir:true },
+    vWorker:   { f:'vanguard', en:'Rig Worker', zh:'工程车', worker:true, hp:50, sh:0, arm:0, r:12, spd:106, atk:6, rng:26, cd:1.1, sight:200, c:50, g:0, sup:1, bt:5.5, hk:'W' },
+    vTrooper:  { f:'vanguard', en:'Trooper', zh:'陆战队员', hp:55, sh:0, arm:0, r:11, spd:104, atk:9, rng:155, cd:0.62, sight:250, c:50, g:0, sup:1, bt:5.0, ab:'stim', hk:'A', hitAir:true },
+    vMarauder: { f:'vanguard', en:'Marauder', zh:'重甲突击兵', hp:130, sh:0, arm:1, r:14, spd:95, atk:16, rng:170, cd:0.98, sight:260, c:95, g:25, sup:2, bt:7.5, ab:'stim', hk:'D' },
+    vTank:     { f:'vanguard', en:'Siege Tank', zh:'攻城重坦', hp:190, sh:0, arm:2, r:18, spd:84, atk:22, rng:195, cd:1.05, sight:310, c:150, g:100, sup:3, bt:11, ab:'siege', hk:'S' },
+    vValkyrie: { f:'vanguard', en:'Valkyrie', zh:'女武神战机', air:true, hp:155, sh:0, arm:1, r:16, spd:148, atk:15, rng:185, cd:0.78, sight:320, c:140, g:85, sup:2, bt:10, hk:'V', hitAir:true },
+
+    // SWARM
+    sBase:     { f:'swarm', en:'Hive Hatchery', zh:'虫群主巢', bldg:true, base:true, creep:320, hp:1450, sh:0, arm:1, r:40, sight:320, c:320, g:0, supOut:12, bt:17, train:['sWorker'], hk:'H' },
+    sSupply:   { f:'swarm', en:'Creep Node', zh:'菌毯囊巢', bldg:true, creep:250, hp:360, sh:0, arm:1, r:23, sight:230, c:85, g:0, supOut:10, bt:7, hk:'N' },
+    sRefinery: { f:'swarm', en:'Extractor', zh:'瓦斯萃取巢', bldg:true, ref:true, creep:120, hp:480, sh:0, arm:1, r:28, sight:200, c:65, g:0, bt:8, hk:'E' },
+    sDen:      { f:'swarm', en:'Spawning Den', zh:'孵化血池', bldg:true, creep:200, hp:920, sh:0, arm:1, r:34, sight:240, c:140, g:0, bt:10, train:['sSkitter','sSpitter','sRavager'], hk:'S' },
+    sEvo:      { f:'swarm', en:'Evolution Pit', zh:'进化腔', bldg:true, upg:true, creep:160, hp:700, sh:0, arm:1, r:30, sight:230, c:110, g:0, bt:10, hk:'V' },
+    sSpire:    { f:'swarm', en:'Apex Spire', zh:'虫群尖塔', bldg:true, pre:'sDen', creep:200, hp:1000, sh:0, arm:1, r:35, sight:250, c:165, g:110, bt:13, train:['sScreecher','sBehemoth'], hk:'A' },
+    sSpine:    { f:'swarm', en:'Spine Crawler', zh:'脊刺地堡', bldg:true, pre:'sEvo', creep:180, hp:380, sh:0, arm:1, r:22, sight:290, atk:21, rng:215, cd:0.85, c:105, g:0, bt:9, hk:'C', hitAir:true },
+    sWorker:   { f:'swarm', en:'Harvester', zh:'工虫', worker:true, hp:48, sh:0, arm:0, r:12, spd:108, atk:6, rng:26, cd:1.05, sight:200, c:50, g:0, sup:1, bt:5.2, hk:'W' },
+    sSkitter:  { f:'swarm', en:'Skitter ×2', zh:'迅爪虫 ×2', hp:42, sh:0, arm:0, r:10, spd:148, atk:7, rng:26, cd:0.50, sight:225, c:50, g:0, sup:1, count:2, bt:4.8, ab:'frenzy', hk:'Z' },
+    sSpitter:  { f:'swarm', en:'Acid Spitter', zh:'酸液刺蛇', hp:95, sh:0, arm:0, r:13, spd:108, atk:14, rng:170, cd:0.62, sight:265, c:95, g:40, sup:2, bt:7.5, hk:'H', hitAir:true },
+    sRavager:  { f:'swarm', en:'Ravager', zh:'重甲蟑螂', hp:170, sh:0, arm:2, r:15, spd:98, atk:18, rng:130, cd:0.95, sight:260, c:100, g:45, sup:2, bt:8.0, hk:'R' },
+    sScreecher:{ f:'swarm', en:'Screecher', zh:'飞螳翼龙', air:true, hp:135, sh:0, arm:0, r:15, spd:160, atk:15, rng:145, cd:0.76, splash:28, sight:305, c:115, g:85, sup:2, bt:9.0, hk:'M', hitAir:true },
+    sBehemoth: { f:'swarm', en:'Behemoth', zh:'泰坦雷兽', hp:520, sh:0, arm:4, r:23, spd:112, atk:40, rng:42, cd:0.84, splash:54, sight:285, c:270, g:175, sup:5, bt:15, ab:'frenzy', hk:'U' },
+
+    // CONCLAVE
+    cBase:     { f:'conclave', en:'Aether Core', zh:'星灵核心', bldg:true, base:true, power:210, hp:800, sh:750, arm:1, r:40, sight:320, c:360, g:0, supOut:12, bt:18, train:['cWorker'], ab:'chrono', hk:'N' },
+    cPylon:    { f:'conclave', en:'Energy Pylon', zh:'能量水晶塔', bldg:true, power:245, hp:220, sh:220, arm:1, r:21, sight:240, c:95, g:0, supOut:10, bt:7.5, hk:'E' },
+    cAssim:    { f:'conclave', en:'Assimilator', zh:'瓦斯同化场', bldg:true, ref:true, hp:300, sh:300, arm:1, r:28, sight:200, c:75, g:0, bt:8.5, hk:'A' },
+    cGate:     { f:'conclave', en:'Warp Gateway', zh:'折跃门', bldg:true, needPow:true, hp:520, sh:520, arm:1, r:34, sight:240, c:145, g:0, bt:11, train:['cTemplar','cStalker'], hk:'G' },
+    cForge:    { f:'conclave', en:'Forge Sanctum', zh:'锻造圣殿', bldg:true, needPow:true, upg:true, hp:420, sh:420, arm:1, r:30, sight:230, c:125, g:0, bt:10, hk:'F' },
+    cRobo:     { f:'conclave', en:'Robotics Bay', zh:'机械制造厂', bldg:true, needPow:true, pre:'cGate', hp:520, sh:520, arm:1, r:36, sight:250, c:160, g:95, bt:13, train:['cColossus','cVoidRay'], hk:'R' },
+    cCannon:   { f:'conclave', en:'Photon Spire', zh:'光子炮台', bldg:true, needPow:true, pre:'cForge', hp:185, sh:200, arm:1, r:22, sight:290, atk:21, rng:225, cd:0.82, c:120, g:0, bt:9, hk:'C', hitAir:true },
+    cWorker:   { f:'conclave', en:'Phase Probe', zh:'相位探针', worker:true, hp:25, sh:25, arm:0, r:12, spd:112, atk:6, rng:28, cd:1.05, sight:210, c:50, g:0, sup:1, bt:5.5, hk:'W' },
+    cTemplar:  { f:'conclave', en:'Blade Templar', zh:'光刃武士', hp:105, sh:65, arm:1, r:13, spd:122, atk:19, rng:30, cd:0.82, sight:245, c:100, g:0, sup:2, bt:7.5, hk:'Z' },
+    cStalker:  { f:'conclave', en:'Prism Stalker', zh:'棱镜追猎者', hp:85, sh:85, arm:1, r:14, spd:120, atk:15, rng:175, cd:0.92, sight:270, c:120, g:45, sup:2, bt:8.5, ab:'blink', hk:'S', hitAir:true },
+    cColossus: { f:'conclave', en:'Solar Colossus', zh:'烈日巨像', hp:220, sh:170, arm:1, r:20, spd:92, atk:32, rng:245, cd:1.20, splash:58, sight:315, c:240, g:150, sup:4, bt:14, hk:'C' },
+    cVoidRay:  { f:'conclave', en:'Void Rayship', zh:'虚空光舰', air:true, hp:165, sh:115, arm:1, r:17, spd:132, atk:18, rng:195, cd:0.60, sight:315, c:195, g:120, sup:3, bt:12, hk:'V', hitAir:true }
+  };
+
+  // ===== World Constants =====
+  const COLS = 56, ROWS = 40, TS = 42;
+  const WORLD_W = COLS * TS, WORLD_H = ROWS * TS;
+
+  // ===== Setup State =====
+  let setup = { playerFaction: 'vanguard', enemyFaction: 'swarm', difficulty: 'veteran' };
+  let G = null; // Active Game State
+
+  // ===== UI Elements =====
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const miniCanvas = document.getElementById('minimapCanvas');
+  const mctx = miniCanvas.getContext('2d');
+  const topHud = document.getElementById('topHud');
+  const bottomHud = document.getElementById('bottomHud');
+  const menuOverlay = document.getElementById('menuOverlay');
+  const endOverlay = document.getElementById('endOverlay');
+  const modeBanner = document.getElementById('modeBanner');
+  const alertFeed = document.getElementById('alertFeed');
+
+  // ===== Build Lobby Menu =====
+  function renderMenu() {
+    document.getElementById('menuSubtitle').textContent = T(
+      'Classic 3-Faction Asymmetric Sci-Fi RTS for iPad — Dual Resources, Fog of War, High-Ground Ramps, Active Abilities & Live AI.',
+      '星际铸造 · 经典三族非对称即时战略（支持框选、双资源、动态迷雾、小地图、技能微操与多难度 AI）'
+    );
+    document.getElementById('lblEnemyFaction').textContent = T('OPPONENT AI FACTION', '敌方 AI 阵营');
+    document.getElementById('lblDifficulty').textContent = T('AI DIFFICULTY', 'AI 难度');
+    document.getElementById('btnLaunch').textContent = T('🚀 LAUNCH BATTLEFIELD', '🚀 启动实时战略战场');
+
+    const fc = document.getElementById('factionCards');
+    fc.innerHTML = '';
+    Object.values(FACTIONS).forEach(f => {
+      const sel = setup.playerFaction === f.id;
+      const el = document.createElement('button');
+      el.className = `text-left p-3.5 rounded-xl border transition cursor-pointer ${sel ? 'bg-slate-800/90' : 'bg-slate-900/60 hover:bg-slate-800/60'}`;
+      el.style.borderColor = sel ? f.color : 'rgba(255,255,255,0.12)';
+      el.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="font-black text-sm" style="color:${f.color}">${T(f.nameEn, f.nameZh)}</span>
+          ${sel ? `<span class="text-xs font-black" style="color:${f.color}">✓</span>` : ''}
+        </div>
+        <div class="text-[11px] text-slate-300 mt-1.5 leading-snug">${T(f.subEn, f.subZh)}</div>
+      `;
+      el.onclick = () => { setup.playerFaction = f.id; playSfx('select'); renderMenu(); };
+      fc.appendChild(el);
+    });
+
+    const ef = document.getElementById('enemyFactionBtns');
+    ef.innerHTML = '';
+    Object.values(FACTIONS).forEach(f => {
+      const sel = setup.enemyFaction === f.id;
+      const b = document.createElement('button');
+      b.className = `py-1.5 px-2 rounded-lg text-xs font-bold cursor-pointer ${sel ? 'bg-rose-500 text-slate-950' : 'bg-slate-800 text-slate-300'}`;
+      b.textContent = T(f.nameEn.split(' ')[1], f.nameZh);
+      b.onclick = () => { setup.enemyFaction = f.id; playSfx('select'); renderMenu(); };
+      ef.appendChild(b);
+    });
+
+    const db = document.getElementById('diffBtns');
+    db.innerHTML = '';
+    [
+      { id:'recruit', en:'Recruit', zh:'新兵' },
+      { id:'veteran', en:'Veteran', zh:'老兵' },
+      { id:'commander', en:'Commander', zh:'指挥官' }
+    ].forEach(d => {
+      const sel = setup.difficulty === d.id;
+      const b = document.createElement('button');
+      b.className = `py-1.5 px-2 rounded-lg text-xs font-bold cursor-pointer ${sel ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'}`;
+      b.textContent = T(d.en, d.zh);
+      b.onclick = () => { setup.difficulty = d.id; playSfx('select'); renderMenu(); };
+      db.appendChild(b);
+    });
+  }
+
+  // ===== Initialize Game State =====
+  function startGame() {
+    const tiles = new Uint8Array(COLS * ROWS); // 0 low, 1 high, 2 ramp, 3 cliff
+    const setT = (c, r, v) => { if (c >= 0 && c < COLS && r >= 0 && r < ROWS) tiles[r * COLS + c] = v; };
+    const fillT = (c0, r0, c1, r1, v) => { for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) setT(c, r, v); };
+    for (let c = 0; c < COLS; c++) { setT(c, 0, 3); setT(c, ROWS - 1, 3); }
+    for (let r = 0; r < ROWS; r++) { setT(0, r, 3); setT(COLS - 1, r, 3); }
+
+    // Bottom-left player high plateau + wide ramp
+    fillT(1, 1, 14, 12, 1);
+    for (let c = 1; c <= 15; c++) setT(c, 13, 3);
+    for (let r = 1; r <= 13; r++) setT(15, r, 3);
+    fillT(13, 12, 16, 13, 2); fillT(14, 10, 15, 13, 2);
+
+    // Top-right enemy high plateau + wide ramp
+    const cs = COLS - 15, rs = ROWS - 13;
+    fillT(cs, rs, COLS - 2, ROWS - 2, 1);
+    for (let c = cs - 1; c <= COLS - 2; c++) setT(c, rs - 1, 3);
+    for (let r = rs - 1; r <= ROWS - 2; r++) setT(cs - 1, r, 3);
+    fillT(cs - 2, rs - 1, cs + 1, rs, 2); fillT(cs - 1, rs - 1, cs, rs + 2, 2);
+
+    // Mid-map ridges
+    const mc = COLS >> 1, mr = ROWS >> 1;
+    fillT(mc - 5, mr - 10, mc + 5, mr - 8, 3);
+    fillT(mc - 5, mr + 8, mc + 5, mr + 10, 3);
+
+    const pStart = { x: 8 * TS, y: 7 * TS };
+    const eStart = { x: (COLS - 8) * TS, y: (ROWS - 7) * TS };
+    const resources = [];
+    let rid = 1;
+    const addMinerals = (ctr, ang0, gold, n) => {
+      for (let i = 0; i < n; i++) {
+        const a = ang0 + (i - (n - 1) / 2) * 0.25;
+        resources.push({ id: rid++, type: gold ? 'gold' : 'crystal', x: ctr.x + Math.cos(a) * 145, y: ctr.y + Math.sin(a) * 145, rem: gold ? 1800 : 1200, max: gold ? 1800 : 1200 });
+      }
+    };
+    const addGas = (ctr, a) => {
+      resources.push({ id: rid++, type: 'gas', x: ctr.x + Math.cos(a) * 165, y: ctr.y + Math.sin(a) * 165, rem: 2200, max: 2200, refId: null });
+    };
+    addMinerals(pStart, Math.PI * 1.22, false, 6); addGas(pStart, Math.PI * 0.68); addGas(pStart, -Math.PI * 0.16);
+    addMinerals(eStart, Math.PI * 0.22, false, 6); addGas(eStart, -Math.PI * 0.32); addGas(eStart, Math.PI * 0.84);
+    addMinerals({ x: 22 * TS, y: 7.5 * TS }, -Math.PI * 0.45, false, 5); addGas({ x: 22 * TS, y: 7.5 * TS }, -Math.PI * 0.08);
+    addMinerals({ x: (COLS - 22) * TS, y: (ROWS - 7.5) * TS }, Math.PI * 0.55, false, 5); addGas({ x: (COLS - 22) * TS, y: (ROWS - 7.5) * TS }, Math.PI * 0.92);
+    addMinerals({ x: 10 * TS, y: (ROWS - 8) * TS }, Math.PI * 0.78, true, 5);
+    addMinerals({ x: (COLS - 10) * TS, y: 8 * TS }, -Math.PI * 0.22, true, 5);
+
+    G = {
+      tiles, resources,
+      watchtower: { x: mc * TS, y: mr * TS, r: 410, owner: 'neutral' },
+      fog: new Uint8Array(COLS * ROWS),
+      entities: [], projectiles: [], effects: [], scans: [],
+      nextId: 100,
+      pFaction: setup.playerFaction, eFaction: setup.enemyFaction, diff: setup.difficulty,
+      econ: {
+        player: { c: 220, g: 25, sup: 0, cap: 12, wLvl: 0, aLvl: 0, mined: 0, kills: 0 },
+        enemy:  { c: 200, g: 25, sup: 0, cap: 12, wLvl: 0, aLvl: 0, mined: 0, kills: 0 }
+      },
+      selected: new Set(),
+      groups: { 1: new Set(), 2: new Set(), 3: new Set(), 4: new Set() },
+      mode: 'normal', // normal, amove, build:<kind>, ability:<ab>
+      cmdPage: 'main', // main, build
+      panMode: false,
+      speed: 1.0,
+      time: 0,
+      aiTimer: 0,
+      fogTimer: 0,
+      over: false,
+      cam: { x: pStart.x, y: pStart.y },
+      drag: null,
+      hoverWorld: null,
+      keys: {}
+    };
+
+    const pf = FACTIONS[G.pFaction], ef = FACTIONS[G.eFaction];
+    const pBase = spawn(pf.base, 'player', pStart.x, pStart.y, false);
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI * 2 / 6;
+      const w = spawn(pf.worker, 'player', pStart.x + Math.cos(a) * 66, pStart.y + Math.sin(a) * 66, false);
+      assignNearestCrystal(w);
+    }
+    if (G.pFaction === 'conclave') spawn('cPylon', 'player', pStart.x + 105, pStart.y + 72, false);
+
+    spawn(ef.base, 'enemy', eStart.x, eStart.y, false);
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI * 2 / 6;
+      const w = spawn(ef.worker, 'enemy', eStart.x + Math.cos(a) * 66, eStart.y + Math.sin(a) * 66, false);
+      assignNearestCrystal(w);
+    }
+    if (G.eFaction === 'conclave') spawn('cPylon', 'enemy', eStart.x - 105, eStart.y - 72, false);
+
+    G.selected.add(pBase.id);
+    recalcSupplyAndAuras();
+    updateFog();
+
+    menuOverlay.classList.add('hidden');
+    endOverlay.classList.add('hidden');
+    topHud.classList.remove('hidden');
+    bottomHud.classList.remove('hidden');
+    resizeCanvas();
+    centerCam(pStart.x, pStart.y);
+    refreshHUD();
+    pushAlert(T('Command Online! Harvest, build Barracks & crush the enemy HQ.', '指挥中心上线！采集晶体与瓦斯，建造兵营并摧毁敌方基地。'), false);
+    playSfx('done');
+  }
+
+  function spawn(kind, team, x, y, building) {
+    const sp = SPECS[kind];
+    const e = {
+      id: G.nextId++, kind, team,
+      x: Math.max(sp.r + 12, Math.min(WORLD_W - sp.r - 12, x)),
+      y: Math.max(sp.r + 12, Math.min(WORLD_H - sp.r - 12, y)),
+      facing: team === 'player' ? 0.6 : -2.4,
+      hp: building ? sp.hp * 0.15 : sp.hp,
+      sh: building ? 0 : (sp.sh || 0),
+      order: { type: 'idle' },
+      atkT: 0, shDelay: 0, flash: 0, sieged: false, stim: 0, frenzy: 0, chrono: 0, abCd: 0,
+      cargo: null, cargoAmt: 0, hTimer: 0, lastResId: null,
+      underConst: !!building, prog: building ? 0.05 : 1, queue: [],
+      rally: sp.train ? { x: x + (team === 'player' ? 76 : -76), y: y + (team === 'player' ? 56 : -56) } : null,
+      geyserId: null, powered: true, onCreep: false
+    };
+    G.entities.push(e);
+    return e;
+  }
+
+  function tileAt(x, y) {
+    const c = Math.floor(x / TS), r = Math.floor(y / TS);
+    if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return 3;
+    return G.tiles[r * COLS + c];
+  }
+  const walkable = (x, y) => tileAt(x, y) !== 3;
+  const dist = (ax, ay, bx, by) => Math.hypot(bx - ax, by - ay);
+  const byId = id => G.entities.find(e => e.id === id && e.hp > 0);
+  const isVis = (x, y) => {
+    const c = Math.max(0, Math.min(COLS - 1, Math.floor(x / TS)));
+    const r = Math.max(0, Math.min(ROWS - 1, Math.floor(y / TS)));
+    return G.fog[r * COLS + c] === 2;
+  };
+
+  function isPowered(x, y, team) {
+    return G.entities.some(e => e.team === team && !e.underConst && e.hp > 0 && SPECS[e.kind].power && dist(e.x, e.y, x, y) <= SPECS[e.kind].power);
+  }
+  function isOnCreep(x, y, team) {
+    return G.entities.some(e => e.team === team && !e.underConst && e.hp > 0 && SPECS[e.kind].creep && dist(e.x, e.y, x, y) <= SPECS[e.kind].creep);
+  }
+
+  function assignNearestCrystal(w) {
+    let best = null, bd = 1e9;
+    for (const r of G.resources) {
+      if ((r.type === 'crystal' || r.type === 'gold') && r.rem > 0) {
+        const d = dist(w.x, w.y, r.x, r.y);
+        if (d < bd) { bd = d; best = r; }
+      }
+    }
+    if (best) { w.order = { type: 'harvest', resId: best.id }; w.lastResId = best.id; }
+  }
+
+  function hasBldg(kind, team) {
+    return G.entities.some(e => e.team === team && e.kind === kind && !e.underConst && e.hp > 0);
+  }
+
+  function validBuild(kind, x, y, team) {
+    const sp = SPECS[kind];
+    if (sp.ref) {
+      let best = null, bd = 135;
+      for (const r of G.resources) {
+        if (r.type === 'gas' && !r.refId && r.rem > 0) {
+          const d = dist(x, y, r.x, r.y);
+          if (d < bd) { bd = d; best = r; }
+        }
+      }
+      return best ? { ok: true, x: best.x, y: best.y, geyserId: best.id } : { ok: false, x, y };
+    }
+    const t = tileAt(x, y);
+    if (t !== 0 && t !== 1) return { ok: false, x, y };
+    if (sp.needPow && !isPowered(x, y, team)) return { ok: false, x, y };
+    for (const e of G.entities) if (SPECS[e.kind].bldg && e.hp > 0 && dist(e.x, e.y, x, y) < SPECS[e.kind].r + sp.r + 10) return { ok: false, x, y };
+    for (const r of G.resources) if (r.rem > 0 && dist(r.x, r.y, x, y) < (sp.base ? 85 : sp.r + 24)) return { ok: false, x, y };
+    return { ok: true, x, y };
+  }
+
+  function tryBuild(kind, x, y, team, prefWorker) {
+    const sp = SPECS[kind], ec = G.econ[team];
+    if (sp.pre && !hasBldg(sp.pre, team)) { if (team === 'player') pushAlert(T(`Requires ${SPECS[sp.pre].en}`, `需要前置：${SPECS[sp.pre].zh}`), true); return false; }
+    if (ec.c < sp.c || ec.g < sp.g) { if (team === 'player') pushAlert(T('Insufficient Resources', '资源不足'), true); return false; }
+    const v = validBuild(kind, x, y, team);
+    if (!v.ok) { if (team === 'player') pushAlert(sp.ref ? T('Place on open Gas Geyser', '必须建在空余气泉上') : (sp.needPow ? T('Needs Pylon Power Field', '需要能量水晶塔力场') : T('Invalid build site', '此处无法建造')), true); return false; }
+    const workers = G.entities.filter(e => e.team === team && SPECS[e.kind].worker && e.hp > 0);
+    const w = prefWorker || workers.sort((a, b) => dist(a.x, a.y, v.x, v.y) - dist(b.x, b.y, v.x, v.y))[0];
+    if (!w) return false;
+    ec.c -= sp.c; ec.g -= sp.g;
+    w.order = { type: 'buildAt', kind, x: v.x, y: v.y, geyserId: v.geyserId || null };
+    if (team === 'player') { addFx('ping', v.x, v.y, '#ffd166', 0.65); playSfx('move'); }
+    return true;
+  }
+
+  function enqueueUnit(uKind, team, prefBldg) {
+    const sp = SPECS[uKind], ec = G.econ[team];
+    const cands = G.entities.filter(e => e.team === team && SPECS[e.kind].bldg && !e.underConst && e.powered && e.hp > 0 && (SPECS[e.kind].train || []).includes(uKind) && e.queue.length < 5);
+    const b = prefBldg && cands.includes(prefBldg) ? prefBldg : cands.sort((a, b) => a.queue.length - b.queue.length)[0];
+    if (!b) return false;
+    const needSup = (sp.sup || 1) * (sp.count || 1);
+    if (ec.sup + needSup > ec.cap) { if (team === 'player') pushAlert(T('Supply Capped! Build Supply/Pylon/Node', '人口已满！请建造补给建筑'), true); return false; }
+    if (ec.c < sp.c || ec.g < sp.g) { if (team === 'player') pushAlert(T('Not enough Crystals or Gas', '晶体或瓦斯不足'), true); return false; }
+    ec.c -= sp.c; ec.g -= sp.g;
+    b.queue.push({ kind: uKind, prog: 0, total: sp.bt, c: sp.c, g: sp.g });
+    recalcSupplyAndAuras();
+    if (team === 'player') playSfx('select');
+    return true;
+  }
+
+  function enqueueUpgrade(which, team) {
+    const ec = G.econ[team];
+    const lvl = which === 'w' ? ec.wLvl : ec.aLvl;
+    if (lvl >= 3) return false;
+    const cc = 100 + lvl * 75, cg = 100 + lvl * 75;
+    const b = G.entities.find(e => e.team === team && SPECS[e.kind].upg && !e.underConst && e.powered && e.hp > 0 && e.queue.length === 0);
+    if (!b) return false;
+    if (ec.c < cc || ec.g < cg) { if (team === 'player') pushAlert(T(`Need ${cc}C ${cg}G`, `需要 ${cc} 晶体与 ${cg} 瓦斯`), true); return false; }
+    ec.c -= cc; ec.g -= cg;
+    b.queue.push({ upg: which, prog: 0, total: 14 + lvl * 6, c: cc, g: cg });
+    if (team === 'player') playSfx('select');
+    return true;
+  }
+
+  function triggerAbility(ab) {
+    if (ab === 'scan' || ab === 'blink') {
+      G.mode = 'ability:' + ab;
+      refreshHUD();
+      return;
+    }
+    let fired = false;
+    for (const id of G.selected) {
+      const e = byId(id);
+      if (!e || e.team !== 'player' || SPECS[e.kind].ab !== ab || e.abCd > 0) continue;
+      if (ab === 'stim' && e.hp > 14) { e.hp -= 10; e.stim = 10; e.abCd = 14; addFx('txt', e.x, e.y + 18, '#ff6b6b', 0.85, 'STIM!'); fired = true; }
+      else if (ab === 'siege') { e.sieged = !e.sieged; e.abCd = 1.8; e.order = { type: 'idle' }; addFx('txt', e.x, e.y + 20, '#ffd166', 0.9, e.sieged ? T('SIEGE!', '攻城架设!') : T('MOBILE', '机动')); fired = true; }
+      else if (ab === 'frenzy') { e.frenzy = 8; e.abCd = 14; addFx('txt', e.x, e.y + 18, '#f15bb5', 0.85, 'FRENZY!'); fired = true; }
+      else if (ab === 'chrono') {
+        e.abCd = 24;
+        for (const b of G.entities) if (b.team === 'player' && SPECS[b.kind].bldg) b.chrono = 15;
+        addFx('ring', e.x, e.y, '#38d9ff', 1.1, 165);
+        addFx('txt', e.x, e.y + 28, '#38d9ff', 1.2, 'CHRONO +75%!');
+        fired = true;
+      }
+    }
+    if (fired) playSfx('ability');
+  }
+
+  // ===== Simulation Tick =====
+  function step(dt) {
+    if (!G || G.over) return;
+    dt = Math.min(0.05, dt) * G.speed;
+    G.time += dt;
+
+    // Camera keyboard pan
+    const panSpd = 560 * (dt / G.speed);
+    if (G.keys['ArrowLeft'] || G.keys['KeyQ']) G.cam.x -= panSpd;
+    if (G.keys['ArrowRight'] || G.keys['KeyE']) G.cam.x += panSpd;
+    if (G.keys['ArrowUp'] || G.keys['KeyW']) G.cam.y += panSpd;
+    if (G.keys['ArrowDown'] || G.keys['KeyD']) G.cam.y -= panSpd;
+    clampCam();
+
+    // Update scans & effects
+    G.scans = G.scans.filter(s => (s.rem -= dt) > 0);
+    G.effects = G.effects.filter(fx => (fx.age += dt) < fx.dur);
+
+    // Update entities
+    const newSpawns = [];
+    for (const e of G.entities) {
+      if (e.hp <= 0) continue;
+      const sp = SPECS[e.kind];
+      if (e.flash > 0) e.flash = Math.max(0, e.flash - dt);
+      if (e.atkT > 0) e.atkT = Math.max(0, e.atkT - dt);
+      if (e.abCd > 0) e.abCd = Math.max(0, e.abCd - dt);
+      if (e.stim > 0) e.stim = Math.max(0, e.stim - dt);
+      if (e.frenzy > 0) e.frenzy = Math.max(0, e.frenzy - dt);
+      if (e.chrono > 0) e.chrono = Math.max(0, e.chrono - dt);
+
+      if (sp.sh > 0 && !e.underConst) {
+        if (e.shDelay > 0) e.shDelay -= dt;
+        else e.sh = Math.min(sp.sh, e.sh + 11 * dt);
+      }
+      if (sp.f === 'swarm' && !e.underConst && e.hp < sp.hp) {
+        e.hp = Math.min(sp.hp, e.hp + (e.onCreep ? 3.2 : 1.1) * dt);
+      }
+
+      if (sp.bldg) {
+        if (e.underConst && sp.f === 'conclave') advanceConst(e, dt);
+        if (e.underConst) continue;
+        if (e.queue.length > 0 && e.powered) {
+          const boost = e.chrono > 0 ? 1.75 : 1;
+          e.queue[0].prog += dt * boost;
+          if (e.queue[0].prog >= e.queue[0].total) {
+            const done = e.queue.shift();
+            if (done.upg) {
+              if (done.upg === 'w') G.econ[e.team].wLvl = Math.min(3, G.econ[e.team].wLvl + 1);
+              else G.econ[e.team].aLvl = Math.min(3, G.econ[e.team].aLvl + 1);
+              if (e.team === 'player') { pushAlert(T('Upgrade Complete!', '科技升级完成！'), false); playSfx('done'); }
+            } else {
+              const cnt = SPECS[done.kind].count || 1;
+              for (let n = 0; n < cnt; n++) {
+                newSpawns.push({ kind: done.kind, team: e.team, x: e.x + Math.cos(n + 0.5) * (sp.r + 22), y: e.y + Math.sin(n + 0.5) * (sp.r + 22), rally: e.rally });
+              }
+              if (e.team === 'player') playSfx('done');
+            }
+          }
+        }
+        if (sp.atk && e.powered && e.atkT <= 0) {
+          const t = findTarget(e, sp.rng);
+          if (t) { e.facing = Math.atan2(t.y - e.y, t.x - e.x); fire(e, t); e.atkT = sp.cd; }
+        }
+        continue;
+      }
+
+      // Mobile unit
+      const effRng = (e.kind === 'vTank' && e.sieged) ? 315 : sp.rng;
+      if (e.order.type === 'idle') {
+        if (!sp.worker) {
+          const t = findTarget(e, Math.max(effRng + 70, 190));
+          if (t) engage(e, t, dt, !e.sieged);
+        }
+      } else if (e.order.type === 'hold') {
+        const t = findTarget(e, effRng);
+        if (t) engage(e, t, dt, false);
+      } else if (e.order.type === 'move') {
+        if (moveToward(e, e.order.x, e.order.y, dt, 16)) e.order = { type: 'idle' };
+      } else if (e.order.type === 'amove') {
+        const t = findTarget(e, Math.max(effRng + 80, 215));
+        if (t) engage(e, t, dt, !e.sieged);
+        else if (moveToward(e, e.order.x, e.order.y, dt, 18)) e.order = { type: 'idle' };
+      } else if (e.order.type === 'attack') {
+        const t = byId(e.order.targetId);
+        if (t) engage(e, t, dt, !e.sieged);
+        else e.order = { type: 'idle' };
+      } else if (e.order.type === 'harvest') {
+        const r = G.resources.find(x => x.id === e.order.resId && x.rem > 0);
+        if (!r || (r.type === 'gas' && !r.refId)) { assignNearestCrystal(e); }
+        else if (dist(e.x, e.y, r.x, r.y) <= 42) {
+          e.facing = Math.atan2(r.y - e.y, r.x - e.x);
+          e.hTimer += dt;
+          if (e.hTimer >= 1.55) {
+            e.hTimer = 0;
+            const take = Math.min(r.type === 'gold' ? 15 : (r.type === 'gas' ? 8 : 10), r.rem);
+            r.rem -= take; e.cargo = r.type; e.cargoAmt = take; e.lastResId = r.id;
+            const base = G.entities.filter(b => b.team === e.team && SPECS[b.kind].base && !b.underConst && b.hp > 0).sort((a, b) => dist(e.x, e.y, a.x, a.y) - dist(e.x, e.y, b.x, b.y))[0];
+            e.order = base ? { type: 'return', baseId: base.id } : { type: 'idle' };
+          }
+        } else moveToward(e, r.x, r.y, dt, 34);
+      } else if (e.order.type === 'return') {
+        const b = byId(e.order.baseId);
+        if (!b) { e.order = { type: 'idle' }; }
+        else if (dist(e.x, e.y, b.x, b.y) <= SPECS[b.kind].r + 26) {
+          const mult = e.team === 'enemy' ? (G.diff === 'recruit' ? 0.78 : G.diff === 'commander' ? 1.15 : 1.0) : 1.0;
+          const amt = Math.max(1, Math.round(e.cargoAmt * mult));
+          if (e.cargo === 'gas') G.econ[e.team].g += amt;
+          else { G.econ[e.team].c += amt; G.econ[e.team].mined += amt; }
+          if (e.team === 'player') addFx('txt', b.x, b.y + 34, e.cargo === 'gas' ? '#45ff8a' : '#38d9ff', 0.85, `+${amt}`);
+          e.cargo = null; e.cargoAmt = 0;
+          e.order = e.lastResId ? { type: 'harvest', resId: e.lastResId } : { type: 'idle' };
+        } else moveToward(e, b.x, b.y, dt, SPECS[b.kind].r + 18);
+      } else if (e.order.type === 'buildAt') {
+        const bSp = SPECS[e.order.kind];
+        if (dist(e.x, e.y, e.order.x, e.order.y) <= bSp.r + 32) {
+          const b = spawn(e.order.kind, e.team, e.order.x, e.order.y, true);
+          b.geyserId = e.order.geyserId;
+          if (b.geyserId) {
+            const gRes = G.resources.find(x => x.id === b.geyserId);
+            if (gRes) gRes.refId = b.id;
+          }
+          if (sp.f === 'conclave') {
+            addFx('ring', b.x, b.y, '#38d9ff', 0.5, 42);
+            assignNearestCrystal(e);
+          } else {
+            e.order = { type: 'construct', bldgId: b.id };
+          }
+        } else moveToward(e, e.order.x, e.order.y, dt, bSp.r + 22);
+      } else if (e.order.type === 'construct') {
+        const b = byId(e.order.bldgId);
+        if (!b || !b.underConst) assignNearestCrystal(e);
+        else if (dist(e.x, e.y, b.x, b.y) <= SPECS[b.kind].r + 36) advanceConst(b, dt);
+        else moveToward(e, b.x, b.y, dt, SPECS[b.kind].r + 24);
+      }
+    }
+
+    for (const s of newSpawns) {
+      const u = spawn(s.kind, s.team, s.x, s.y, false);
+      if (SPECS[s.kind].worker) assignNearestCrystal(u);
+      else if (s.rally) u.order = { type: 'amove', x: s.rally.x, y: s.rally.y };
+    }
+
+    // Update projectiles
+    for (let i = G.projectiles.length - 1; i >= 0; i--) {
+      const p = G.projectiles[i];
+      p.age += dt;
+      if (p.beam) {
+        if (p.age <= dt * 1.15 && p.dmg > 0) hitDamage(p.tid, p.dmg, p.splash, p.tx, p.ty, p.team);
+        if (p.age >= 0.2) G.projectiles.splice(i, 1);
+        continue;
+      }
+      const liveT = p.tid ? byId(p.tid) : null;
+      const tx = liveT ? liveT.x : p.tx, ty = liveT ? liveT.y : p.ty;
+      const d = dist(p.x, p.y, tx, ty);
+      const stepD = p.spd * dt;
+      if (d <= stepD + 8 || p.age > 1.5) {
+        hitDamage(p.tid, p.dmg, p.splash, tx, ty, p.team);
+        if (p.splash) addFx('boom', tx, ty, '#ff8c38', 0.42, p.splash);
+        G.projectiles.splice(i, 1);
+      } else {
+        p.x += ((tx - p.x) / d) * stepD;
+        p.y += ((ty - p.y) / d) * stepD;
+      }
+    }
+
+    // Cleanup dead
+    for (let i = G.entities.length - 1; i >= 0; i--) {
+      if (G.entities[i].hp <= 0) {
+        const dead = G.entities.splice(i, 1)[0];
+        G.selected.delete(dead.id);
+        for (let k = 1; k <= 4; k++) G.groups[k].delete(dead.id);
+        if (dead.geyserId) { const g = G.resources.find(x => x.id === dead.geyserId); if (g) g.refId = null; }
+        G.econ[dead.team === 'player' ? 'enemy' : 'player'].kills++;
+        addFx('boom', dead.x, dead.y, SPECS[dead.kind].f === 'swarm' ? '#d946ef' : '#ff9f43', SPECS[dead.kind].bldg ? 0.65 : 0.38, SPECS[dead.kind].bldg ? 50 : 24);
+        if (isVis(dead.x, dead.y)) playSfx('boom');
+      }
+    }
+
+    // Watchtower capture
+    let pNear = false, eNear = false;
+    for (const e of G.entities) {
+      if (!SPECS[e.kind].bldg && dist(e.x, e.y, G.watchtower.x, G.watchtower.y) < 125) {
+        if (e.team === 'player') pNear = true; else eNear = true;
+      }
+    }
+    G.watchtower.owner = (pNear && !eNear) ? 'player' : (eNear && !pNear) ? 'enemy' : 'neutral';
+
+    recalcSupplyAndAuras();
+
+    G.fogTimer += dt;
+    if (G.fogTimer >= 0.14) { G.fogTimer = 0; updateFog(); }
+
+    G.aiTimer += dt;
+    const aiInt = G.diff === 'recruit' ? 3.2 : (G.diff === 'commander' ? 1.25 : 2.0);
+    if (G.aiTimer >= aiInt) { G.aiTimer = 0; stepAI(); }
+
+    // Victory / Defeat
+    const pB = G.entities.some(e => e.team === 'player' && SPECS[e.kind].bldg);
+    const eB = G.entities.some(e => e.team === 'enemy' && SPECS[e.kind].bldg);
+    if (!pB || !eB) {
+      G.over = true;
+      const win = !eB;
+      document.getElementById('endTitle').textContent = win ? T('VICTORY!', '战场凯旋！') : T('DEFEAT', '防线失守');
+      document.getElementById('endTitle').style.color = win ? '#34d399' : '#fb7185';
+      document.getElementById('endStats').textContent = `${T('Time','用时')} ${fmtTime(G.time)} · ${T('Crystals Mined','采集晶体')} ${G.econ.player.mined} · ${T('Kills','歼敌')} ${G.econ.player.kills}`;
+      endOverlay.classList.remove('hidden');
+      playSfx(win ? 'done' : 'boom');
+    }
+  }
+
+  function advanceConst(b, dt) {
+    const sp = SPECS[b.kind];
+    const dp = dt / sp.bt;
+    b.prog = Math.min(1, b.prog + dp);
+    b.hp = Math.min(sp.hp, b.hp + sp.hp * dp);
+    if (b.prog >= 1) {
+      b.underConst = false; b.sh = sp.sh || 0;
+      if (b.team === 'player') { pushAlert(T(`${sp.en} Online`, `${sp.zh} 建造完成`), false); playSfx('done'); }
+      if (sp.ref && b.geyserId) {
+        const w = G.entities.find(u => u.team === b.team && SPECS[u.kind].worker && dist(u.x, u.y, b.x, b.y) < 240);
+        if (w) { w.order = { type: 'harvest', resId: b.geyserId }; w.lastResId = b.geyserId; }
+      }
+    }
+  }
+
+  function moveToward(e, tx, ty, dt, stopD) {
+    const sp = SPECS[e.kind];
+    if (e.sieged || !sp.spd) return false;
+    const d = dist(e.x, e.y, tx, ty);
+    if (d <= stopD) return true;
+    let vx = (tx - e.x) / d, vy = (ty - e.y) / d;
+
+    // Separation steering
+    for (const o of G.entities) {
+      if (o.id === e.id || o.hp <= 0) continue;
+      if (!!SPECS[o.kind].air !== !!sp.air && !SPECS[o.kind].bldg) continue;
+      if (sp.air && SPECS[o.kind].bldg) continue;
+      const minD = sp.r + SPECS[o.kind].r + 4;
+      const od = dist(e.x, e.y, o.x, o.y);
+      if (od < minD && od > 0.1) {
+        const push = (minD - od) / minD;
+        vx += ((e.x - o.x) / od) * push * 1.1;
+        vy += ((e.y - o.y) / od) * push * 1.1;
+      }
+    }
+    const len = Math.hypot(vx, vy) || 1;
+    vx /= len; vy /= len;
+    let spd = sp.spd;
+    if (e.stim > 0) spd *= 1.45;
+    if (e.frenzy > 0) spd *= 1.40;
+    if (sp.f === 'swarm' && e.onCreep && !sp.air) spd *= 1.28;
+    const nx = Math.max(sp.r + 6, Math.min(WORLD_W - sp.r - 6, e.x + vx * spd * dt));
+    const ny = Math.max(sp.r + 6, Math.min(WORLD_H - sp.r - 6, e.y + vy * spd * dt));
+    if (sp.air || walkable(nx, ny)) { e.x = nx; e.y = ny; }
+    else if (walkable(nx, e.y)) e.x = nx;
+    else if (walkable(e.x, ny)) e.y = ny;
+    e.facing = Math.atan2(vy, vx);
+    return false;
+  }
+
+  function findTarget(e, range) {
+    const sp = SPECS[e.kind];
+    if (!sp.atk) return null;
+    let best = null, bd = range;
+    for (const o of G.entities) {
+      if (o.team === e.team || o.hp <= 0) continue;
+      if (SPECS[o.kind].air && !sp.hitAir) continue;
+      if (e.team === 'player' && !isVis(o.x, o.y)) continue;
+      const d = dist(e.x, e.y, o.x, o.y) - SPECS[o.kind].r;
+      if (d <= bd) { bd = d; best = o; }
+    }
+    return best;
+  }
+
+  function engage(e, t, dt, chase) {
+    const sp = SPECS[e.kind];
+    const rng = (e.kind === 'vTank' && e.sieged) ? 315 : sp.rng;
+    if (dist(e.x, e.y, t.x, t.y) <= rng + SPECS[t.kind].r) {
+      e.facing = Math.atan2(t.y - e.y, t.x - e.x);
+      if (e.atkT <= 0) {
+        fire(e, t);
+        let cd = (e.kind === 'vTank' && e.sieged) ? 2.1 : sp.cd;
+        if (e.stim > 0) cd /= 1.45;
+        if (e.frenzy > 0) cd /= 1.40;
+        e.atkT = cd;
+      }
+    } else if (chase) moveToward(e, t.x, t.y, dt, Math.max(18, rng * 0.8));
+  }
+
+  function fire(a, t) {
+    const sp = SPECS[a.kind];
+    const dmg = ((a.kind === 'vTank' && a.sieged) ? 46 : sp.atk) + G.econ[a.team].wLvl * 2;
+    const splash = (a.kind === 'vTank' && a.sieged) ? 56 : (sp.splash || 0);
+    if (sp.rng < 50) {
+      hitDamage(t.id, dmg, splash, t.x, t.y, a.team);
+      if (splash) addFx('boom', t.x, t.y, '#d946ef', 0.3, splash);
+      return;
+    }
+    const isBeam = a.kind === 'cColossus' || a.kind === 'cVoidRay';
+    const col = a.kind === 'cColossus' ? '#ff9f43' : (sp.f === 'swarm' ? '#70ff4d' : (sp.f === 'conclave' ? '#38d9ff' : '#ffe066'));
+    G.projectiles.push({
+      team: a.team, x: a.x, y: a.y, sx: a.x, sy: a.y, tx: t.x, ty: t.y, tid: t.id,
+      spd: 520, dmg, splash, beam: isBeam, col, age: 0
+    });
+    if (isVis(a.x, a.y) && Math.random() < 0.35) playSfx(a.sieged ? 'boom' : 'laser');
+  }
+
+  function hitDamage(tid, dmg, splash, ix, iy, team) {
+    const hurt = (o, scale) => {
+      let d = Math.max(2, (dmg - (SPECS[o.kind].arm + G.econ[o.team].aLvl)) * scale);
+      if (o.sh > 0) { const ab = Math.min(o.sh, d); o.sh -= ab; d -= ab; o.shDelay = 4; }
+      o.hp -= d; o.flash = 0.13;
+    };
+    if (splash > 0) {
+      for (const o of G.entities) {
+        if (o.team !== team && o.hp > 0) {
+          const dd = dist(o.x, o.y, ix, iy);
+          if (dd <= splash + SPECS[o.kind].r) hurt(o, dd < splash * 0.5 ? 1 : 0.6);
+        }
+      }
+    } else {
+      const o = byId(tid);
+      if (o) hurt(o, 1);
+    }
+  }
+
+  function recalcSupplyAndAuras() {
+    for (const tm of ['player', 'enemy']) {
+      let used = 0, cap = 0;
+      for (const e of G.entities) {
+        if (e.team !== tm || e.hp <= 0) continue;
+        const sp = SPECS[e.kind];
+        used += sp.sup || 0;
+        if (!e.underConst) cap += sp.supOut || 0;
+        for (const q of e.queue) if (q.kind) used += (SPECS[q.kind].sup || 0) * (SPECS[q.kind].count || 1);
+      }
+      G.econ[tm].sup = used; G.econ[tm].cap = Math.min(200, Math.max(10, cap));
+    }
+    for (const e of G.entities) {
+      const sp = SPECS[e.kind];
+      e.powered = sp.needPow ? isPowered(e.x, e.y, e.team) : true;
+      e.onCreep = (sp.f === 'swarm' && !sp.air) ? isOnCreep(e.x, e.y, e.team) : false;
+    }
+  }
+
+  function updateFog() {
+    for (let i = 0; i < G.fog.length; i++) if (G.fog[i] === 2) G.fog[i] = 1;
+    const reveal = (cx, cy, rad) => {
+      const minC = Math.max(0, Math.floor((cx - rad) / TS)), maxC = Math.min(COLS - 1, Math.floor((cx + rad) / TS));
+      const minR = Math.max(0, Math.floor((cy - rad) / TS)), maxR = Math.min(ROWS - 1, Math.floor((cy + rad) / TS));
+      for (let r = minR; r <= maxR; r++) {
+        for (let c = minC; c <= maxC; c++) {
+          if (Math.hypot((c + 0.5) * TS - cx, (r + 0.5) * TS - cy) <= rad) G.fog[r * COLS + c] = 2;
+        }
+      }
+    };
+    for (const e of G.entities) if (e.team === 'player' && e.hp > 0) reveal(e.x, e.y, SPECS[e.kind].sight);
+    if (G.watchtower.owner === 'player') reveal(G.watchtower.x, G.watchtower.y, G.watchtower.r);
+    for (const sc of G.scans) reveal(sc.x, sc.y, sc.r);
+  }
+
+  // ===== Skirmish AI =====
+  function stepAI() {
+    const f = FACTIONS[G.eFaction], ec = G.econ.enemy;
+    const mine = G.entities.filter(e => e.team === 'enemy' && e.hp > 0);
+    const base = mine.find(e => SPECS[e.kind].base && !e.underConst);
+    if (!base) return;
+    const workers = mine.filter(e => SPECS[e.kind].worker);
+    const army = mine.filter(e => !SPECS[e.kind].bldg && !SPECS[e.kind].worker);
+
+    for (const w of workers) if (w.order.type === 'idle') assignNearestCrystal(w);
+    if (workers.length < 10 && ec.c >= 50) enqueueUnit(f.worker, 'enemy');
+
+    const findSpot = (kind) => {
+      for (const rad of [95, 140, 185, 230]) {
+        for (let k = 0; k < 10; k++) {
+          const a = k * 0.63 + 0.4;
+          const x = base.x + Math.cos(a) * rad, y = base.y + Math.sin(a) * rad;
+          if (validBuild(kind, x, y, 'enemy').ok) return { x, y };
+        }
+      }
+      return null;
+    };
+
+    const pending = (kind) => workers.some(w => w.order.type === 'buildAt' && w.order.kind === kind);
+    if (ec.sup + 4 >= ec.cap && !pending(f.supply) && ec.c >= SPECS[f.supply].c) {
+      const s = findSpot(f.supply); if (s) tryBuild(f.supply, s.x, s.y, 'enemy');
+    }
+    if (G.time > 20 && !mine.some(e => SPECS[e.kind].ref) && !pending(f.refinery) && ec.c >= 75) {
+      const g = G.resources.filter(r => r.type === 'gas' && !r.refId).sort((a, b) => dist(base.x, base.y, a.x, a.y) - dist(base.x, base.y, b.x, b.y))[0];
+      if (g && dist(base.x, base.y, g.x, g.y) < 350) tryBuild(f.refinery, g.x, g.y, 'enemy');
+    }
+    if (mine.filter(e => e.kind === f.t1).length < 2 && !pending(f.t1) && ec.c >= SPECS[f.t1].c) {
+      const s = findSpot(f.t1); if (s) tryBuild(f.t1, s.x, s.y, 'enemy');
+    }
+    if (G.time > 65 && !mine.some(e => e.kind === f.t2) && !pending(f.t2) && hasBldg(f.t1, 'enemy') && ec.c >= SPECS[f.t2].c && ec.g >= SPECS[f.t2].g) {
+      const s = findSpot(f.t2); if (s) tryBuild(f.t2, s.x, s.y, 'enemy');
+    }
+
+    // Train combat mix
+    const t2Units = SPECS[f.t2].train || [];
+    const t1Units = SPECS[f.t1].train || [];
+    for (const u of t2Units) if (ec.c >= SPECS[u].c && ec.g >= SPECS[u].g && Math.random() < 0.65) enqueueUnit(u, 'enemy');
+    for (const u of t1Units) if (ec.c >= SPECS[u].c && ec.g >= SPECS[u].g) enqueueUnit(u, 'enemy');
+
+    // Attack waves
+    const thresh = G.diff === 'recruit' ? 6 : (G.diff === 'commander' ? 9 : 8);
+    if (army.length >= thresh) {
+      const target = G.entities.find(e => e.team === 'player' && SPECS[e.kind].bldg) || { x: 8 * TS, y: 7 * TS };
+      for (const u of army) if (u.order.type === 'idle') u.order = { type: 'amove', x: target.x, y: target.y };
+    }
+  }
+
+  // ===== Visual FX & Alerts =====
+  function addFx(type, x, y, col, dur, extra) {
+    G.effects.push({ type, x, y, col, dur, age: 0, extra });
+  }
+  function pushAlert(msg, danger) {
+    const el = document.createElement('div');
+    el.className = `px-3 py-1 rounded-lg text-xs font-bold border shadow ${danger ? 'bg-rose-950/90 border-rose-500 text-rose-200' : 'bg-slate-900/90 border-cyan-400/60 text-cyan-200'}`;
+    el.textContent = msg;
+    alertFeed.prepend(el);
+    setTimeout(() => el.remove(), 4200);
+  }
+  const fmtTime = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+  // ===== Camera Helpers =====
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = Math.max(300, Math.floor(rect.width * devicePixelRatio));
+    canvas.height = Math.max(200, Math.floor(rect.height * devicePixelRatio));
+    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  }
+  function centerCam(wx, wy) { if (!G) return; G.cam.x = wx; G.cam.y = wy; clampCam(); }
+  function clampCam() {
+    const vw = canvas.width / devicePixelRatio, vh = canvas.height / devicePixelRatio;
+    G.cam.x = Math.max(vw * 0.35, Math.min(WORLD_W - vw * 0.35, G.cam.x));
+    G.cam.y = Math.max(vh * 0.35, Math.min(WORLD_H - vh * 0.35, G.cam.y));
+  }
+  function screenToWorld(sx, sy) {
+    const vw = canvas.width / devicePixelRatio, vh = canvas.height / devicePixelRatio;
+    return { x: G.cam.x + (sx - vw / 2), y: G.cam.y - (sy - vh / 2) };
+  }
+  function worldToScreen(wx, wy) {
+    const vw = canvas.width / devicePixelRatio, vh = canvas.height / devicePixelRatio;
+    return { x: vw / 2 + (wx - G.cam.x), y: vh / 2 - (wy - G.cam.y) };
+  }
+
+  // ===== Canvas 2.5D Render Loop =====
+  function render() {
+    if (!G) return;
+    const vw = canvas.width / devicePixelRatio, vh = canvas.height / devicePixelRatio;
+    ctx.fillStyle = '#070a12';
+    ctx.fillRect(0, 0, vw, vh);
+
+    const minC = Math.max(0, Math.floor((G.cam.x - vw / 2) / TS));
+    const maxC = Math.min(COLS - 1, Math.ceil((G.cam.x + vw / 2) / TS));
+    const minR = Math.max(0, Math.floor((G.cam.y - vh / 2) / TS));
+    const maxR = Math.min(ROWS - 1, Math.ceil((G.cam.y + vh / 2) / TS));
+
+    // 1. Terrain tiles
+    for (let r = minR; r <= maxR; r++) {
+      for (let c = minC; c <= maxC; c++) {
+        const t = G.tiles[r * COLS + c];
+        const p = worldToScreen(c * TS, (r + 1) * TS);
+        ctx.fillStyle = t === 1 ? '#3b2e33' : (t === 2 ? '#312932' : (t === 3 ? '#120e14' : '#231e24'));
+        ctx.fillRect(p.x, p.y, TS + 1, TS + 1);
+        ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+        ctx.strokeRect(p.x, p.y, TS, TS);
+        if (t === 2) {
+          ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+          ctx.beginPath(); ctx.moveTo(p.x + 5, p.y + TS / 2); ctx.lineTo(p.x + TS - 5, p.y + TS / 2); ctx.stroke();
+        }
+      }
+    }
+
+    // 2. Bio-Creep & Pylon Power Fields
+    const showPower = G.mode.startsWith('build:c') || [...G.selected].some(id => { const e = byId(id); return e && SPECS[e.kind].power; });
+    for (const e of G.entities) {
+      if (e.underConst || e.hp <= 0) continue;
+      const sp = SPECS[e.kind];
+      const p = worldToScreen(e.x, e.y);
+      if (sp.creep && (e.team === 'player' || isVis(e.x, e.y))) {
+        ctx.fillStyle = 'rgba(130, 32, 155, 0.22)';
+        ctx.beginPath(); ctx.arc(p.x, p.y, sp.creep, 0, Math.PI * 2); ctx.fill();
+      }
+      if (showPower && e.team === 'player' && sp.power) {
+        ctx.fillStyle = 'rgba(40, 210, 255, 0.10)';
+        ctx.strokeStyle = 'rgba(56, 224, 255, 0.55)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(p.x, p.y, sp.power, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+    }
+
+    // 3. Resources & Watchtower
+    for (const r of G.resources) {
+      if (r.rem <= 0) continue;
+      const p = worldToScreen(r.x, r.y);
+      if (p.x < -50 || p.x > vw + 50 || p.y < -50 || p.y > vh + 50) continue;
+      if (r.type === 'gas') {
+        ctx.fillStyle = '#202b2c'; ctx.beginPath(); ctx.arc(p.x, p.y, 24, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#2ef280'; ctx.beginPath(); ctx.arc(p.x, p.y, 12, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = r.type === 'gold' ? '#ffd147' : '#32d2ff';
+        for (const [ox, oy, sz] of [[-9, 3, 9], [0, -4, 12], [9, 4, 8]]) {
+          ctx.beginPath();
+          ctx.moveTo(p.x + ox, p.y + oy - sz);
+          ctx.lineTo(p.x + ox + sz * 0.65, p.y + oy);
+          ctx.lineTo(p.x + ox, p.y + oy + sz * 0.7);
+          ctx.lineTo(p.x + ox - sz * 0.65, p.y + oy);
+          ctx.closePath(); ctx.fill();
+        }
+      }
+    }
+    {
+      const wp = worldToScreen(G.watchtower.x, G.watchtower.y);
+      ctx.fillStyle = '#1f2937'; ctx.strokeStyle = G.watchtower.owner === 'player' ? '#38d9ff' : (G.watchtower.owner === 'enemy' ? '#ff4d5a' : '#cbd5e1');
+      ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(wp.x, wp.y, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(wp.x, wp.y, 8, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // 4. Entities
+    for (const e of G.entities) {
+      if (e.hp <= 0) continue;
+      if (e.team === 'enemy' && !isVis(e.x, e.y)) continue;
+      const sp = SPECS[e.kind], f = FACTIONS[sp.f];
+      const p = worldToScreen(e.x, e.y);
+      if (p.x < -80 || p.x > vw + 80 || p.y < -80 || p.y > vh + 80) continue;
+      const lift = sp.air ? 16 : 0;
+      const accent = e.team === 'player' ? f.color : '#ff4757';
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.42)';
+      ctx.beginPath(); ctx.ellipse(p.x + 3, p.y + 5, sp.r * 0.9, sp.r * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Selection ring
+      const sel = G.selected.has(e.id);
+      if (sel) {
+        ctx.strokeStyle = '#38ff9c'; ctx.fillStyle = 'rgba(56,255,156,0.14)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, sp.r + 5, sp.r * 0.8 + 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        if (sp.bldg && e.rally) {
+          const rp = worldToScreen(e.rally.x, e.rally.y);
+          ctx.strokeStyle = 'rgba(56,217,255,0.6)'; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(rp.x, rp.y); ctx.stroke(); ctx.setLineDash([]);
+        }
+      }
+
+      // Hull
+      ctx.save();
+      ctx.translate(p.x, p.y - lift);
+      if (!sp.bldg) ctx.rotate(-e.facing);
+      ctx.globalAlpha = e.underConst ? (0.4 + 0.6 * e.prog) : 1;
+      ctx.fillStyle = e.flash > 0 ? '#ffffff' : f.hull;
+      ctx.strokeStyle = accent; ctx.lineWidth = 2;
+
+      if (sp.bldg) {
+        ctx.beginPath();
+        const sides = sp.f === 'conclave' ? 6 : 8;
+        for (let k = 0; k < sides; k++) {
+          const a = k * Math.PI * 2 / sides + Math.PI / 8;
+          const bx = Math.cos(a) * sp.r, by = Math.sin(a) * sp.r;
+          k === 0 ? ctx.moveTo(bx, by) : ctx.lineTo(bx, by);
+        }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(0, 0, sp.r * 0.34, 0, Math.PI * 2); ctx.fill();
+      } else if (sp.air) {
+        ctx.beginPath();
+        ctx.moveTo(sp.r * 1.1, 0); ctx.lineTo(-sp.r * 0.5, -sp.r * 0.9); ctx.lineTo(-sp.r * 0.8, 0); ctx.lineTo(-sp.r * 0.5, sp.r * 0.9);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (e.kind === 'vTank') {
+        if (e.sieged) {
+          ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(-sp.r, -sp.r); ctx.lineTo(sp.r, sp.r); ctx.moveTo(-sp.r, sp.r); ctx.lineTo(sp.r, -sp.r); ctx.stroke();
+        }
+        ctx.fillStyle = f.hull; ctx.strokeStyle = accent; ctx.lineWidth = 2;
+        ctx.fillRect(-sp.r * 0.8, -sp.r * 0.6, sp.r * 1.6, sp.r * 1.2);
+        ctx.strokeRect(-sp.r * 0.8, -sp.r * 0.6, sp.r * 1.6, sp.r * 1.2);
+        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, -3, sp.r * (e.sieged ? 1.35 : 0.95), 6);
+      } else {
+        ctx.beginPath(); ctx.arc(0, 0, sp.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = accent; ctx.fillRect(2, -2.5, sp.r * 0.85, 5);
+      }
+      ctx.restore();
+
+      // Cargo glow
+      if (e.cargo && e.cargoAmt > 0) {
+        ctx.fillStyle = e.cargo === 'gas' ? '#45ff8a' : (e.cargo === 'gold' ? '#ffd147' : '#38d9ff');
+        ctx.beginPath(); ctx.arc(p.x + Math.cos(e.facing) * 14, p.y - Math.sin(e.facing) * 14, 4, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // HP & Shield bar
+      if (sel || e.hp < sp.hp || e.sh < (sp.sh || 0) || e.underConst) {
+        const bw = Math.max(24, sp.r * 1.8), bx = p.x - bw / 2, by = p.y - lift - sp.r - 10;
+        ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillRect(bx, by, bw, 4);
+        ctx.fillStyle = e.team === 'enemy' ? '#ff4757' : '#34e89e';
+        ctx.fillRect(bx, by, bw * Math.max(0, e.hp / sp.hp), 4);
+        if (sp.sh > 0) {
+          ctx.fillStyle = '#38d9ff';
+          ctx.fillRect(bx, by - 4, bw * Math.max(0, e.sh / sp.sh), 3);
+        }
+      }
+    }
+
+    // 5. Projectiles & FX
+    for (const p of G.projectiles) {
+      if (!isVis(p.x, p.y) && !isVis(p.sx, p.sy)) continue;
+      if (p.beam) {
+        const a = worldToScreen(p.sx, p.sy), b = worldToScreen(p.tx, p.ty);
+        ctx.strokeStyle = p.col; ctx.lineWidth = 4.5;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      } else {
+        const sp = worldToScreen(p.x, p.y);
+        ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(sp.x, sp.y, p.splash ? 6 : 3.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    for (const fx of G.effects) {
+      const t = fx.age / fx.dur;
+      const p = worldToScreen(fx.x, fx.y);
+      ctx.save(); ctx.globalAlpha = Math.max(0, 1 - t);
+      if (fx.type === 'boom' || fx.type === 'ring' || fx.type === 'ping') {
+        ctx.strokeStyle = fx.col; ctx.lineWidth = 2.5;
+        const rad = fx.type === 'ping' ? 6 + 24 * t : (fx.extra || 30) * (0.25 + 0.8 * t);
+        ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, Math.PI * 2); ctx.stroke();
+      } else if (fx.type === 'txt') {
+        ctx.fillStyle = fx.col; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(fx.extra, p.x, p.y - t * 24);
+      }
+      ctx.restore();
+    }
+
+    // 6. Fog of War
+    for (let r = minR; r <= maxR; r++) {
+      for (let c = minC; c <= maxC; c++) {
+        const f = G.fog[r * COLS + c];
+        if (f === 2) continue;
+        const p = worldToScreen(c * TS, (r + 1) * TS);
+        ctx.fillStyle = f === 0 ? 'rgba(5, 8, 15, 0.90)' : 'rgba(5, 8, 15, 0.50)';
+        ctx.fillRect(p.x, p.y, TS + 1, TS + 1);
+      }
+    }
+
+    // 7. Build placement ghost or marquee selection box
+    if (G.mode.startsWith('build:') && G.hoverWorld) {
+      const k = G.mode.slice(6), sp = SPECS[k];
+      const v = validBuild(k, G.hoverWorld.x, G.hoverWorld.y, 'player');
+      const p = worldToScreen(v.x, v.y);
+      ctx.fillStyle = v.ok ? 'rgba(56,255,156,0.28)' : 'rgba(255,70,80,0.28)';
+      ctx.strokeStyle = v.ok ? '#38ff9c' : '#ff4650'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(p.x, p.y, sp.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    if (G.drag && !G.panMode) {
+      const x = Math.min(G.drag.sx, G.drag.cx), y = Math.min(G.drag.sy, G.drag.cy);
+      const w = Math.abs(G.drag.cx - G.drag.sx), h = Math.abs(G.drag.cy - G.drag.sy);
+      ctx.fillStyle = 'rgba(56,255,156,0.16)'; ctx.strokeStyle = '#38ff9c'; ctx.lineWidth = 1.8;
+      ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h);
+    }
+
+    renderMinimap(vw, vh);
+  }
+
+  function renderMinimap(vw, vh) {
+    const mw = miniCanvas.width, mh = miniCanvas.height;
+    mctx.fillStyle = '#070b12'; mctx.fillRect(0, 0, mw, mh);
+    const cw = mw / COLS, ch = mh / ROWS;
+    for (let r = 0; r < ROWS; r++) {
+      const y = mh - (r + 1) * ch;
+      for (let c = 0; c < COLS; c++) {
+        const f = G.fog[r * COLS + c];
+        if (f === 0) continue;
+        const t = G.tiles[r * COLS + c];
+        mctx.fillStyle = f === 1 ? 'rgba(42,56,74,0.45)' : (t === 1 ? '#4a5568' : (t === 3 ? '#111827' : '#2d3748'));
+        mctx.fillRect(c * cw, y, cw + 0.5, ch + 0.5);
+      }
+    }
+    const toM = (x, y) => ({ x: (x / WORLD_W) * mw, y: mh - (y / WORLD_H) * mh });
+    for (const r of G.resources) {
+      if (r.rem <= 0) continue;
+      const p = toM(r.x, r.y);
+      mctx.fillStyle = r.type === 'gas' ? '#45ff8a' : (r.type === 'gold' ? '#ffd147' : '#38d9ff');
+      mctx.fillRect(p.x - 1, p.y - 1, 2.4, 2.4);
+    }
+    for (const e of G.entities) {
+      if (e.hp <= 0 || (e.team === 'enemy' && !isVis(e.x, e.y))) continue;
+      const p = toM(e.x, e.y);
+      mctx.fillStyle = e.team === 'player' ? FACTIONS[G.pFaction].color : '#ff4757';
+      const sz = SPECS[e.kind].bldg ? 4 : 2.6;
+      mctx.fillRect(p.x - sz / 2, p.y - sz / 2, sz, sz);
+    }
+    // Camera box
+    const bx = ((G.cam.x - vw / 2) / WORLD_W) * mw;
+    const by = mh - ((G.cam.y + vh / 2) / WORLD_H) * mh;
+    mctx.strokeStyle = '#ffffff'; mctx.lineWidth = 1.2;
+    mctx.strokeRect(bx, by, (vw / WORLD_W) * mw, (vh / WORLD_H) * mh);
+  }
+
+  // ===== HUD Refresh =====
+  function refreshHUD() {
+    if (!G) return;
+    const ec = G.econ.player, f = FACTIONS[G.pFaction];
+    document.getElementById('hudFactionBadge').textContent = T(f.nameEn, f.nameZh);
+    document.getElementById('hudFactionBadge').style.backgroundColor = f.color;
+    document.getElementById('hudMapName').textContent = T('Crimson Mesa', '绯红高地');
+    document.getElementById('resCrystals').textContent = ec.c;
+    document.getElementById('resGas').textContent = ec.g;
+    const supEl = document.getElementById('resSupply');
+    supEl.textContent = `${ec.sup}/${ec.cap}`;
+    supEl.style.color = ec.sup >= ec.cap ? '#fb7185' : '#fcd34d';
+    document.getElementById('hudUpgrades').textContent = `⚔+${ec.wLvl} 🛡+${ec.aLvl}`;
+    document.getElementById('hudTimer').textContent = fmtTime(G.time);
+    document.getElementById('btnPanMode').textContent = G.panMode ? T('PAN', '拖屏') : T('BOX', '框选');
+
+    // Mode banner
+    if (G.mode === 'normal') modeBanner.classList.add('hidden');
+    else {
+      modeBanner.classList.remove('hidden');
+      if (G.mode === 'amove') modeBanner.textContent = T('ATTACK-MOVE: Click battlefield or minimap (Click here to cancel)', '攻击移动：点击战场或小地图（点此取消）');
+      else if (G.mode.startsWith('build:')) {
+        const sp = SPECS[G.mode.slice(6)];
+        modeBanner.textContent = T(`BUILD ${sp.en.toUpperCase()}: Click valid ground (Cancel)`, `建造 ${sp.zh}：点击空地放置（点此取消）`);
+      } else if (G.mode.startsWith('ability:')) {
+        modeBanner.textContent = T('ABILITY TARGET: Click battlefield location (Cancel)', '技能目标：点击战场位置释放（点此取消）');
+      }
+    }
+
+    // Control groups
+    const sb = document.getElementById('squadBar');
+    sb.innerHTML = '';
+    for (let k = 1; k <= 4; k++) {
+      const cnt = [...G.groups[k]].filter(id => byId(id)).length;
+      const b = document.createElement('button');
+      b.className = `px-2 py-0.5 rounded border text-[11px] font-bold cursor-pointer ${cnt ? 'bg-cyan-500/20 border-cyan-400/70 text-cyan-200' : 'bg-slate-900 border-slate-700 text-slate-500'}`;
+      b.textContent = cnt ? `${k}(${cnt})` : `${k}`;
+      b.onclick = () => {
+        if (cnt > 0) { G.selected = new Set([...G.groups[k]].filter(id => byId(id))); playSfx('select'); refreshHUD(); }
+        else if (G.selected.size > 0) { G.groups[k] = new Set(G.selected); playSfx('select'); refreshHUD(); }
+      };
+      b.oncontextmenu = (ev) => { ev.preventDefault(); if (G.selected.size > 0) { G.groups[k] = new Set(G.selected); playSfx('select'); refreshHUD(); } };
+      sb.appendChild(b);
+    }
+
+    // Inspector
+    const sel = [...G.selected].map(byId).filter(Boolean);
+    const insp = document.getElementById('inspectorBox');
+    if (sel.length === 0) {
+      insp.innerHTML = `<div class="text-xs text-slate-400">${T('Drag green box to select squads, or click your Command Base / Workers.', '拖出绿色选框框选部队，或点击主基地与工程车开始建设。')}</div>`;
+    } else if (sel.length === 1) {
+      const e = sel[0], sp = SPECS[e.kind];
+      const qHtml = e.underConst
+        ? `<div class="text-[11px] text-cyan-300 font-bold mono">${T('Building','建造中')} ${Math.round(e.prog * 100)}%</div>`
+        : (e.queue.length ? `<div class="text-[11px] text-cyan-300 font-bold mono">${T('Training','生产中')}: ${e.queue[0].upg ? T('Upgrade','升级') : T(SPECS[e.queue[0].kind].en, SPECS[e.queue[0].kind].zh)} (${Math.round(e.queue[0].prog / e.queue[0].total * 100)}%) [${e.queue.length}]</div>` : '');
+      insp.innerHTML = `
+        <div class="w-12 h-12 rounded-lg flex items-center justify-center font-black mono text-xs shrink-0 border" style="border-color:${f.color}; background:rgba(56,217,255,0.12); color:${f.color}">${sp.hk || '★'}</div>
+        <div class="min-w-0 flex-1 space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="font-black text-sm text-white truncate">${T(sp.en, sp.zh)}</span>
+            ${e.sieged ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black mono">SIEGE</span>` : ''}
+            ${!e.powered ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500 text-white font-black mono">NO POWER</span>` : ''}
+          </div>
+          <div class="flex gap-3 text-[11px] mono">
+            <span class="text-emerald-400">HP ${Math.ceil(e.hp)}/${sp.hp}</span>
+            ${sp.sh ? `<span class="text-cyan-400">SH ${Math.ceil(e.sh)}/${sp.sh}</span>` : ''}
+            ${sp.atk ? `<span class="text-amber-300">ATK ${e.sieged ? 46 : sp.atk}+${ec.wLvl * 2}</span>` : ''}
+          </div>
+          ${qHtml}
+        </div>
+      `;
+    } else {
+      insp.innerHTML = `<div class="grid grid-cols-6 sm:grid-cols-8 gap-1 w-full">` + sel.slice(0, 16).map(e => {
+        const sp = SPECS[e.kind];
+        const pct = Math.max(5, Math.round(e.hp / sp.hp * 100));
+        return `<div class="p-1 rounded bg-slate-800/80 border border-emerald-400/40 text-center">
+          <div class="text-[9px] font-bold truncate text-slate-200">${T(sp.en.slice(0,5), sp.zh.slice(0,3))}</div>
+          <div class="h-1 bg-slate-950 rounded mt-0.5"><div class="h-full bg-emerald-400 rounded" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('') + `</div>`;
+    }
+
+    // 3x3 Command Card
+    const grid = document.getElementById('cmdGrid');
+    grid.innerHTML = '';
+    const slots = [];
+    const add = (label, cost, hk, active, disabled, fn) => slots.push({ label, cost, hk, active, disabled, fn });
+    const primary = sel[0];
+
+    if (G.cmdPage === 'build') {
+      [f.supply, f.refinery, f.t1, f.upg, f.t2, f.turret, f.base].forEach(bk => {
+        const sp = SPECS[bk];
+        const ok = (!sp.pre || hasBldg(sp.pre, 'player')) && ec.c >= sp.c && ec.g >= sp.g;
+        add(T(sp.en, sp.zh), `${sp.c}C${sp.g ? ' ' + sp.g + 'G' : ''}`, sp.hk, G.mode === 'build:' + bk, !ok, () => { G.mode = 'build:' + bk; refreshHUD(); });
+      });
+      add(T('Back', '返回'), '', 'ESC', false, false, () => { G.cmdPage = 'main'; G.mode = 'normal'; refreshHUD(); });
+    } else if (primary && SPECS[primary.kind].bldg && !primary.underConst) {
+      const sp = SPECS[primary.kind];
+      (sp.train || []).forEach(uk => {
+        const usp = SPECS[uk];
+        const ok = primary.powered && ec.c >= usp.c && ec.g >= usp.g;
+        add(T(usp.en, usp.zh), `${usp.c}C${usp.g ? ' ' + usp.g + 'G' : ''}`, usp.hk, false, !ok, () => { enqueueUnit(uk, 'player', primary); refreshHUD(); });
+      });
+      if (sp.upg) {
+        if (ec.wLvl < 3) add(T(`Weapon +${ec.wLvl+1}`, `武器 +${ec.wLvl+1}`), `${100+ec.wLvl*75}C/G`, 'W', false, primary.queue.length > 0, () => { enqueueUpgrade('w', 'player'); refreshHUD(); });
+        if (ec.aLvl < 3) add(T(`Armor +${ec.aLvl+1}`, `护甲 +${ec.aLvl+1}`), `${100+ec.aLvl*75}C/G`, 'A', false, primary.queue.length > 0, () => { enqueueUpgrade('a', 'player'); refreshHUD(); });
+      }
+      if (sp.ab) {
+        const nm = sp.ab === 'scan' ? T('Radar Scan', '雷达扫描') : T('Chrono +75%', '时空加速');
+        add(nm, primary.abCd > 0 ? `${Math.ceil(primary.abCd)}s` : 'FREE', 'C', G.mode === 'ability:' + sp.ab, primary.abCd > 0, () => triggerAbility(sp.ab));
+      }
+    } else if (primary && !SPECS[primary.kind].bldg) {
+      add(T('A-Move', '攻击移动'), '', 'A', G.mode === 'amove', false, () => { G.mode = G.mode === 'amove' ? 'normal' : 'amove'; refreshHUD(); });
+      add(T('Hold', '原地防守'), '', 'H', false, false, () => { for (const u of sel) u.order = { type: 'hold' }; playSfx('select'); });
+      add(T('Stop', '停止'), '', 'S', false, false, () => { for (const u of sel) u.order = { type: 'idle' }; playSfx('select'); });
+      if (sel.some(u => SPECS[u.kind].worker)) {
+        add(T('Build...', '建造建筑'), '', 'B', false, false, () => { G.cmdPage = 'build'; refreshHUD(); });
+      }
+      const abs = [...new Set(sel.map(u => SPECS[u.kind].ab).filter(Boolean))];
+      abs.forEach(ab => {
+        const names = { stim: T('Stimpack', '兴奋超频'), siege: T('Siege Mode', '攻城架设'), frenzy: T('Frenzy', '狂暴突袭'), blink: T('Phase Blink', '相位闪烁') };
+        const minCd = Math.min(...sel.filter(u => SPECS[u.kind].ab === ab).map(u => u.abCd));
+        add(names[ab], minCd > 0 ? `${Math.ceil(minCd)}s` : 'SKILL', 'E', G.mode === 'ability:' + ab || (ab === 'siege' && primary.sieged), minCd > 0, () => triggerAbility(ab));
+      });
+    }
+
+    for (let i = 0; i < 9; i++) {
+      const s = slots[i];
+      const b = document.createElement('button');
+      if (s) {
+        b.className = `cmd-btn rounded-md p-1 flex flex-col items-center justify-center relative cursor-pointer ${s.active ? 'active' : ''}`;
+        b.disabled = s.disabled;
+        b.innerHTML = `
+          <span class="text-[10px] font-black leading-tight truncate max-w-full">${s.label}</span>
+          ${s.cost ? `<span class="text-[9px] mono ${s.active ? 'text-slate-900' : 'text-cyan-300'}">${s.cost}</span>` : ''}
+          ${s.hk ? `<span class="absolute top-0.5 right-1 text-[8px] mono opacity-60">${s.hk}</span>` : ''}
+        `;
+        b.onclick = s.fn;
+      } else {
+        b.className = 'rounded-md bg-white/[0.02] border border-white/[0.04]';
+        b.disabled = true;
+      }
+      grid.appendChild(b);
+    }
+  }
+
+  // ===== Pointer & Touch Input =====
+  function issueSmartAt(wx, wy) {
+    const sel = [...G.selected].map(byId).filter(Boolean);
+    if (G.mode.startsWith('build:')) {
+      const k = G.mode.slice(6);
+      tryBuild(k, wx, wy, 'player', sel.find(u => SPECS[u.kind].worker));
+      G.mode = 'normal'; G.cmdPage = 'main'; refreshHUD();
+      return;
+    }
+    if (G.mode === 'ability:scan') {
+      const b = sel.find(e => SPECS[e.kind].ab === 'scan' && e.abCd <= 0);
+      if (b) { b.abCd = 26; G.scans.push({ x: wx, y: wy, r: 340, rem: 12 }); addFx('ring', wx, wy, '#38d9ff', 1.2, 340); updateFog(); playSfx('ability'); }
+      G.mode = 'normal'; refreshHUD();
+      return;
+    }
+    if (G.mode === 'ability:blink') {
+      for (const u of sel) if (SPECS[u.kind].ab === 'blink' && u.abCd <= 0) {
+        const d = Math.min(220, dist(u.x, u.y, wx, wy));
+        const a = Math.atan2(wy - u.y, wx - u.x);
+        const nx = u.x + Math.cos(a) * d, ny = u.y + Math.sin(a) * d;
+        if (walkable(nx, ny)) { addFx('ring', u.x, u.y, '#38d9ff', 0.4, 24); u.x = nx; u.y = ny; u.abCd = 8; addFx('ring', nx, ny, '#38d9ff', 0.4, 28); }
+      }
+      playSfx('ability'); G.mode = 'normal'; refreshHUD();
+      return;
+    }
+    if (G.mode === 'amove') {
+      for (const u of sel) if (!SPECS[u.kind].bldg) u.order = { type: 'amove', x: wx, y: wy };
+      addFx('ping', wx, wy, '#ff4757', 0.65); playSfx('attack'); G.mode = 'normal'; refreshHUD();
+      return;
+    }
+    if (!sel.length) return;
+    const enemy = G.entities.find(e => e.team === 'enemy' && e.hp > 0 && isVis(e.x, e.y) && dist(e.x, e.y, wx, wy) <= SPECS[e.kind].r + 14);
+    if (enemy) {
+      for (const u of sel) if (!SPECS[u.kind].bldg) u.order = { type: 'attack', targetId: enemy.id };
+      addFx('ping', enemy.x, enemy.y, '#ff4757', 0.65); playSfx('attack');
+      return;
+    }
+    const res = G.resources.find(r => r.rem > 0 && dist(r.x, r.y, wx, wy) <= 34);
+    if (res && sel.some(u => SPECS[u.kind].worker)) {
+      if (res.type !== 'gas' || res.refId) {
+        for (const u of sel) if (SPECS[u.kind].worker) { u.order = { type: 'harvest', resId: res.id }; u.lastResId = res.id; }
+        addFx('ping', res.x, res.y, '#38d9ff', 0.6); playSfx('move');
+        return;
+      }
+    }
+    const hasMob = sel.some(u => !SPECS[u.kind].bldg);
+    if (!hasMob) {
+      for (const b of sel) if (SPECS[b.kind].train) b.rally = { x: wx, y: wy };
+      addFx('ping', wx, wy, '#38d9ff', 0.55); playSfx('move');
+      return;
+    }
+    const mobs = sel.filter(u => !SPECS[u.kind].bldg);
+    const cols = Math.ceil(Math.sqrt(mobs.length));
+    mobs.forEach((u, idx) => {
+      const ox = (idx % cols - (cols - 1) / 2) * 28, oy = (Math.floor(idx / cols) - (mobs.length / cols) / 2) * 28;
+      u.order = { type: 'move', x: wx + ox, y: wy + oy };
+    });
+    addFx('ping', wx, wy, '#38ff9c', 0.6); playSfx('move');
+  }
+
+  canvas.addEventListener('contextmenu', e => {
+    e.preventDefault();
+    if (!G) return;
+    const rect = canvas.getBoundingClientRect();
+    const w = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+    issueSmartAt(w.x, w.y);
+  });
+
+  canvas.addEventListener('pointerdown', e => {
+    if (!G || e.button === 2) return;
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+    G.drag = { sx, sy, cx: sx, cy: sy, moved: false };
+    canvas.setPointerCapture(e.pointerId);
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (!G) return;
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+    G.hoverWorld = screenToWorld(sx, sy);
+    if (!G.drag) return;
+    const dx = sx - G.drag.cx, dy = sy - G.drag.cy;
+    if (Math.hypot(sx - G.drag.sx, sy - G.drag.sy) > 8) G.drag.moved = true;
+    if (G.panMode && G.drag.moved) { G.cam.x -= dx; G.cam.y += dy; clampCam(); }
+    G.drag.cx = sx; G.drag.cy = sy;
+  });
+
+  canvas.addEventListener('pointerup', e => {
+    if (!G || !G.drag) return;
+    const d = G.drag; G.drag = null;
+    if (d.moved && !G.panMode) {
+      const p0 = screenToWorld(d.sx, d.sy), p1 = screenToWorld(d.cx, d.cy);
+      const x0 = Math.min(p0.x, p1.x), x1 = Math.max(p0.x, p1.x), y0 = Math.min(p0.y, p1.y), y1 = Math.max(p0.y, p1.y);
+      const inside = G.entities.filter(u => u.team === 'player' && !SPECS[u.kind].bldg && u.x >= x0 && u.x <= x1 && u.y >= y0 && u.y <= y1);
+      const combat = inside.filter(u => !SPECS[u.kind].worker);
+      const pick = combat.length ? combat : inside;
+      if (pick.length) { G.selected = new Set(pick.map(u => u.id)); G.cmdPage = 'main'; playSfx('select'); refreshHUD(); }
+      return;
+    }
+    if (!d.moved) {
+      const w = screenToWorld(d.sx, d.sy);
+      if (G.mode !== 'normal') { issueSmartAt(w.x, w.y); return; }
+      const friendly = G.entities.find(u => u.team === 'player' && dist(u.x, u.y, w.x, w.y) <= SPECS[u.kind].r + 12);
+      if (friendly) {
+        G.selected = new Set([friendly.id]); G.cmdPage = 'main'; playSfx('select'); refreshHUD();
+      } else if (G.selected.size > 0) {
+        issueSmartAt(w.x, w.y);
+      }
+    }
+  });
+
+  // Minimap click/drag
+  let miniDrag = false;
+  function handleMini(e) {
+    if (!G) return;
+    const rect = miniCanvas.getBoundingClientRect();
+    const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const ny = Math.max(0, Math.min(1, 1 - (e.clientY - rect.top) / rect.height));
+    const wx = nx * WORLD_W, wy = ny * WORLD_H;
+    if (G.mode === 'amove' || G.mode === 'ability:scan') { issueSmartAt(wx, wy); return; }
+    centerCam(wx, wy);
+  }
+  miniCanvas.addEventListener('pointerdown', e => { miniDrag = true; handleMini(e); });
+  miniCanvas.addEventListener('pointermove', e => { if (miniDrag) handleMini(e); });
+  window.addEventListener('pointerup', () => { miniDrag = false; });
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', e => {
+    if (!G) return;
+    G.keys[e.code] = true;
+    if (e.key === 'Escape') { G.mode = 'normal'; G.cmdPage = 'main'; refreshHUD(); }
+    else if (e.key.toLowerCase() === 'a') { G.mode = 'amove'; refreshHUD(); }
+    else if (e.key.toLowerCase() === 's') { for (const id of G.selected) { const u = byId(id); if (u && !SPECS[u.kind].bldg) u.order = { type: 'idle' }; } }
+    else if (e.key.toLowerCase() === 'h') { for (const id of G.selected) { const u = byId(id); if (u && !SPECS[u.kind].bldg) u.order = { type: 'hold' }; } }
+    else if (e.key.toLowerCase() === 'b') { G.cmdPage = 'build'; refreshHUD(); }
+    else if (e.key === ' ') { e.preventDefault(); const b = G.entities.find(x => x.team === 'player' && SPECS[x.kind].base); if (b) centerCam(b.x, b.y); }
+    else if (['1','2','3','4'].includes(e.key)) {
+      const k = Number(e.key);
+      if (e.shiftKey) { G.groups[k] = new Set(G.selected); playSfx('select'); }
+      else if (G.groups[k].size) { G.selected = new Set([...G.groups[k]].filter(byId)); playSfx('select'); }
+      refreshHUD();
+    }
+  });
+  window.addEventListener('keyup', e => { if (G) G.keys[e.code] = false; });
+
+  // Buttons
+  document.getElementById('btnLaunch').onclick = startGame;
+  document.getElementById('btnRematch').onclick = startGame;
+  document.getElementById('btnBackMenu').onclick = () => { G = null; endOverlay.classList.add('hidden'); topHud.classList.add('hidden'); bottomHud.classList.add('hidden'); menuOverlay.classList.remove('hidden'); };
+  document.getElementById('btnMenu').onclick = () => { G = null; topHud.classList.add('hidden'); bottomHud.classList.add('hidden'); menuOverlay.classList.remove('hidden'); };
+  document.getElementById('btnSpeed').onclick = () => { if (!G) return; G.speed = G.speed === 1 ? 1.5 : (G.speed === 1.5 ? 2.0 : 1.0); document.getElementById('btnSpeed').textContent = G.speed.toFixed(1) + '×'; };
+  document.getElementById('btnMute').onclick = () => { muted = !muted; document.getElementById('btnMute').textContent = muted ? '🔇' : '🔊'; };
+  const toggleLang = () => { lang = lang === 'zh' ? 'en' : 'zh'; renderMenu(); refreshHUD(); };
+  document.getElementById('btnLang').onclick = toggleLang;
+  document.getElementById('btnMenuLang').onclick = toggleLang;
+  modeBanner.onclick = () => { if (G) { G.mode = 'normal'; refreshHUD(); } };
+  document.getElementById('btnAllArmy').onclick = () => { if (!G) return; G.selected = new Set(G.entities.filter(e => e.team === 'player' && !SPECS[e.kind].bldg && !SPECS[e.kind].worker).map(e => e.id)); G.cmdPage = 'main'; playSfx('select'); refreshHUD(); };
+  document.getElementById('btnIdleWorker').onclick = () => { if (!G) return; const w = G.entities.find(e => e.team === 'player' && SPECS[e.kind].worker && e.order.type === 'idle') || G.entities.find(e => e.team === 'player' && SPECS[e.kind].worker); if (w) { G.selected = new Set([w.id]); centerCam(w.x, w.y); G.cmdPage = 'main'; playSfx('select'); refreshHUD(); } };
+  document.getElementById('btnHome').onclick = () => { if (!G) return; const b = G.entities.find(e => e.team === 'player' && SPECS[e.kind].base); if (b) { G.selected = new Set([b.id]); centerCam(b.x, b.y); G.cmdPage = 'main'; playSfx('select'); refreshHUD(); } };
+  document.getElementById('btnPanMode').onclick = () => { if (!G) return; G.panMode = !G.panMode; refreshHUD(); };
+
+  window.addEventListener('resize', resizeCanvas);
+  renderMenu();
+
+  // Main Animation Loop
+  let lastT = performance.now(), hudAcc = 0;
+  function loop(now) {
+    const dt = (now - lastT) / 1000;
+    lastT = now;
+    if (G) {
+      step(dt);
+      render();
+      hudAcc += dt;
+      if (hudAcc >= 0.14) { hudAcc = 0; refreshHUD(); }
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
