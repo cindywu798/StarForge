@@ -39,18 +39,23 @@
     <div id="topHud" class="hidden z-20 flex items-center justify-between gap-2 px-3 py-1.5 bg-[#080d17]/95 border-b border-cyan-400/30">
       <div class="flex items-center gap-2">
         <span id="hudFactionBadge" class="px-2 py-0.5 rounded text-xs font-black mono bg-cyan-400 text-slate-950">VANGUARD</span>
-        <span id="hudMapName" class="text-xs font-bold text-slate-200 hidden lg:inline">绯红高地</span>
+        <span id="hudMapName" class="text-xs font-bold text-slate-200 hidden xl:inline">绯红高地</span>
         <span id="hudApm" class="mono text-[11px] font-bold px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300 hidden sm:inline">APM 0</span>
       </div>
-      <div class="flex items-center gap-3 sm:gap-4 px-3 py-1 rounded-lg bg-slate-900/90 border border-cyan-400/30 mono text-xs">
+      <div class="flex items-center gap-2.5 sm:gap-3.5 px-3 py-1 rounded-lg bg-slate-900/90 border border-cyan-400/30 mono text-xs">
         <div class="flex items-center gap-1" title="Crystals"><span class="text-cyan-400 font-black">◆</span><span id="resCrystals" class="font-black text-white">220</span></div>
         <div class="flex items-center gap-1" title="Plasma Gas"><span class="text-emerald-400 font-black">◉</span><span id="resGas" class="font-black text-white">25</span></div>
-        <div class="flex items-center gap-1" title="Supply"><span class="text-amber-400 font-black">⬡</span><span id="resSupply" class="font-black text-amber-300">6/12</span></div>
-        <div class="hidden md:flex items-center gap-2 border-l border-slate-700 pl-3 text-slate-300"><span id="hudUpgrades">⚔+0 🛡+0</span></div>
+        <div class="flex items-center gap-1" title="Total Supply (Used/Cap)"><span class="text-amber-400 font-black">⬡</span><span id="resSupply" class="font-black text-amber-300">6/12</span></div>
+        <div class="hidden md:flex items-center gap-2 border-l border-slate-700 pl-2.5 text-[11px]" title="Workers / Combat Army">
+          <span id="hudWorkers" class="text-amber-300 font-bold">👷6</span>
+          <span id="hudArmy" class="text-cyan-300 font-bold">⚔0</span>
+        </div>
+        <div class="hidden lg:flex items-center gap-2 border-l border-slate-700 pl-2.5 text-slate-300"><span id="hudUpgrades">⚔+0 🛡+0</span></div>
       </div>
-      <div class="flex items-center gap-1.5">
+      <div class="flex items-center gap-1">
         <span id="hudTimer" class="mono text-xs font-bold px-2 py-1 rounded bg-slate-900 border border-slate-700">00:00</span>
-        <button id="btnEdgeScroll" class="mono text-[11px] font-black px-2 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/60 text-emerald-200 cursor-pointer" title="Toggle Edge-of-Screen Auto Camera Scroll">边缘滚屏:开</button>
+        <button id="btnBldgLabels" class="mono text-[11px] font-black px-2 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/60 text-cyan-200 cursor-pointer" title="Toggle Building Nameplates on Map">建筑名:开</button>
+        <button id="btnEdgeScroll" class="mono text-[11px] font-black px-2 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/60 text-emerald-200 cursor-pointer" title="Toggle Edge-of-Screen Auto Camera Scroll">滚屏:开</button>
         <button id="btnHotkeyMode" class="mono text-[11px] font-black px-2 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/60 text-cyan-200 cursor-pointer" title="Switch SC2 Standard vs Grid QWE-ASD-ZXC">SC2标准</button>
         <button id="btnHotkeyHelp" class="mono text-xs font-black px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-amber-400/50 text-amber-300 cursor-pointer" title="Hotkeys Guide (F9)">⌨ 热键</button>
         <button id="btnSpeed" class="mono text-xs font-bold px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 cursor-pointer">1.0×</button>
@@ -84,9 +89,9 @@
               <div class="flex items-center gap-2">
                 <span class="text-cyan-400 text-xl">✦</span>
                 <h1 class="text-2xl sm:text-3xl font-black tracking-wider mono text-white">STARFORGE</h1>
-                <span class="text-xs mono px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-300">SC2 Pro Hotkeys</span>
+                <span class="text-xs mono px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-300">SC2 Pro Edition</span>
               </div>
-              <p id="menuSubtitle" class="text-xs text-slate-400 mt-1">完整支持星际争霸 II 经典键位（SC2 标准 + Grid 网格双模式）、Shift 队列指令、边缘滚屏与三族实时对战</p>
+              <p id="menuSubtitle" class="text-xs text-slate-400 mt-1">完整复刻星际争霸 II 核心体验：1~0 兵/建筑编队、基地采集上限 (16/16 · 3/3)、Shift 连续队列、W 选折跃门、基地能量技能与边缘滚屏</p>
             </div>
             <div class="flex items-center gap-2">
               <button id="btnMenuLayout" class="mono text-xs font-bold px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 cursor-pointer">键位：SC2 标准</button>
@@ -108,10 +113,10 @@
           </div>
 
           <div class="p-3 rounded-xl bg-cyan-950/35 border border-cyan-400/30 text-xs text-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5">
-            <div><span class="kbd">B→G</span> 神族折跃门 · <span class="kbd">B→E</span> 水晶 · <span class="kbd">Shift</span>+指令 连续队列（Pipe）</div>
-            <div><span class="kbd">A</span>+左键 A地板 · <span class="kbd">S</span> 停止 · <span class="kbd">H</span> 防守 · <span class="kbd">Tab</span> 切同选子兵种</div>
-            <div><span class="kbd">F1</span> 空闲农民 · <span class="kbd">F2</span> 全军 · <span class="kbd">Backspace</span> 切基地 · <span class="kbd">Space</span> 警报</div>
-            <div><span class="kbd">1-6</span> 编队（双击居中）· 鼠标移至屏幕边界自动挪视野</div>
+            <div><span class="kbd">B→G</span> 神族折跃门 · <span class="kbd">W</span> 一键全选折跃门 · <span class="kbd">Shift</span> 连续指令队列</div>
+            <div><span class="kbd">Ctrl/Alt+1..0</span> 兵/建筑编队 · <span class="kbd">Shift+1..0</span> 追加 · <span class="kbd">Alt+Shift+1..0</span> 抢编队</div>
+            <div><span class="kbd">F1</span> 空闲农民 · <span class="kbd">F2</span> 全军 · <span class="kbd">F5~F8</span> 视角书签 · <span class="kbd">Backspace</span> 切基地</div>
+            <div><span class="kbd">A</span> A地板 · <span class="kbd">Y</span> 集结点 · <span class="kbd">C</span> 基地时空加速/扫描 · 基地头顶实时显示 <b class="text-emerald-300">16/16</b> 上限</div>
           </div>
 
           <div class="flex justify-end">
@@ -135,34 +140,34 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-700 space-y-1.5">
-              <div class="font-black mono text-amber-300 mb-1">全局与编队（Global & Squads）</div>
+              <div class="font-black mono text-amber-300 mb-1">全局、编队与视角书签（Squads & Camera）</div>
               <div class="flex justify-between"><span>空闲农民 / 全空闲农民</span><span><span class="kbd">F1</span> / <span class="kbd">Ctrl+F1</span></span></div>
-              <div class="flex justify-between"><span>选择全部作战部队</span><span><span class="kbd">F2</span></span></div>
+              <div class="flex justify-between"><span>全军 / 神族全选折跃门</span><span><span class="kbd">F2</span> / <span class="kbd">W</span></span></div>
               <div class="flex justify-between"><span>循环切换主/分基地</span><span><span class="kbd">Backspace</span> / <span class="kbd">~</span></span></div>
-              <div class="flex justify-between"><span>跳至最新战场警报</span><span><span class="kbd">Space</span></span></div>
-              <div class="flex justify-between"><span>切换混合选中子兵种</span><span><span class="kbd">Tab</span></span></div>
-              <div class="flex justify-between"><span>调用编队 / 双击居中</span><span><span class="kbd">1</span> – <span class="kbd">6</span></span></div>
-              <div class="flex justify-between"><span>创建/覆盖编队</span><span><span class="kbd">Alt+1..6</span> / <span class="kbd">Ctrl+1..6</span></span></div>
-              <div class="flex justify-between"><span>追加单位至编队</span><span><span class="kbd">Shift+1..6</span></span></div>
+              <div class="flex justify-between"><span>视角书签（保存/跳转）</span><span><span class="kbd">Shift+F5..F8</span> / <span class="kbd">F5..F8</span></span></div>
+              <div class="flex justify-between"><span>跳至警报 / 切混合子兵种</span><span><span class="kbd">Space</span> / <span class="kbd">Tab</span></span></div>
+              <div class="flex justify-between"><span>调用编队（双击居中）</span><span><span class="kbd">1</span> – <span class="kbd">9</span>, <span class="kbd">0</span></span></div>
+              <div class="flex justify-between"><span>兵/建筑编队（覆盖绑定）</span><span><span class="kbd">Alt+1..0</span> / <span class="kbd">Ctrl+1..0</span> / 右键槽位</span></div>
+              <div class="flex justify-between"><span>追加编队 / 抢编队(Steal)</span><span><span class="kbd">Shift+1..0</span> / <span class="kbd">Alt+Shift+1..0</span></span></div>
             </div>
 
             <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-700 space-y-1.5">
-              <div class="font-black mono text-cyan-300 mb-1">战斗微操与指令队列（Shift Pipe）</div>
-              <div class="flex justify-between"><span>连续队列多个行动（移动/造建筑/采矿）</span><span>按住 <span class="kbd">Shift</span> + 点击</span></div>
+              <div class="font-black mono text-cyan-300 mb-1">微操、集结点与指令队列（Shift Pipe）</div>
+              <div class="flex justify-between"><span>连续队列多个行动（移动/建造/采矿）</span><span>按住 <span class="kbd">Shift</span> + 点击</span></div>
               <div class="flex justify-between"><span>攻击移动（A 地板）</span><span><span class="kbd">A</span> + 左键</span></div>
               <div class="flex justify-between"><span>移动 / 停止 / 原地防守 / 巡逻</span><span><span class="kbd">M</span> / <span class="kbd">S</span> / <span class="kbd">H</span> / <span class="kbd">P</span></span></div>
+              <div class="flex justify-between"><span>建筑设集结点（基地可直点矿/气）</span><span>右键 / <span class="kbd">Y</span> + 左键</span></div>
               <div class="flex justify-between"><span>工兵建造基础 / 科技建筑</span><span><span class="kbd">B</span> / <span class="kbd">V</span></span></div>
-              <div class="flex justify-between"><span>取消当前指令 / 返回上层</span><span><span class="kbd">Esc</span> / 右键</span></div>
-              <div class="flex justify-between"><span>同屏全选同类型兵种</span><span>双击 / <span class="kbd">Ctrl+左键</span></span></div>
-              <div class="flex justify-between"><span>平移地图视野</span><span>边界滚屏 / <span class="kbd">↑↓←→</span> / 中键</span></div>
-              <div class="flex justify-between"><span>调速 / 暂停</span><span><span class="kbd">+</span> <span class="kbd">-</span> / <span class="kbd">F10</span></span></div>
+              <div class="flex justify-between"><span>取消在建建筑（返还75%）/ 返回</span><span><span class="kbd">Esc</span></span></div>
+              <div class="flex justify-between"><span>同屏全选同类型兵/建筑</span><span>双击 / <span class="kbd">Ctrl+左键</span></span></div>
+              <div class="flex justify-between"><span>按住显全血条 / 调速 / 暂停</span><span><span class="kbd">Alt</span> / <span class="kbd">+ -</span> / <span class="kbd">F10</span></span></div>
             </div>
 
             <div class="sm:col-span-2 p-3 rounded-xl bg-slate-900/80 border border-cyan-500/30 space-y-1.5">
               <div class="font-black mono text-emerald-300 mb-1">三族专属经典指令（SC2 标准模式，Grid 模式统一按 QWE / ASD / ZXC）</div>
-              <div><b class="text-cyan-300">星际先锋：</b>基地 <span class="kbd">S</span> 造农民 · <span class="kbd">C</span> 雷达扫描 ｜ 兵营 <span class="kbd">A</span> 陆战队员 · <span class="kbd">D</span> 突击兵 ｜ 重工 <span class="kbd">S</span> 攻城坦克 · 星港 <span class="kbd">V</span> 女武神 ｜ 技能 <span class="kbd">T</span> 兴奋超频 · <span class="kbd">E</span> 攻城架设</div>
-              <div><b class="text-fuchsia-300">异星虫群：</b>主巢 <span class="kbd">D</span> 造工虫 ｜ 血池 <span class="kbd">Z</span> 迅爪虫×2 · <span class="kbd">H</span> 酸液刺蛇 · <span class="kbd">R</span> 蟑螂 ｜ 尖塔 <span class="kbd">T</span> 飞螳 · <span class="kbd">U</span> 泰坦雷兽 ｜ 技能 <span class="kbd">F</span> 狂暴</div>
-              <div><b class="text-amber-300">以太星灵：</b>核心 <span class="kbd">E</span> 造探针 · <span class="kbd">C</span> 时空加速 ｜ 建造 <span class="kbd">B</span>→<span class="kbd">E</span> 水晶 · <span class="kbd">B</span>→<span class="kbd">G</span> 折跃门 · <span class="kbd">B</span>→<span class="kbd">C</span> 光子炮 · <span class="kbd">V</span>→<span class="kbd">R</span> 机械厂 · <span class="kbd">V</span>→<span class="kbd">S</span> 星门 ｜ 支持 <span class="kbd">Shift</span> 连续造建筑+回采矿！</div>
+              <div><b class="text-cyan-300">星际先锋：</b>基地 <span class="kbd">S</span> 造农民 · <span class="kbd">C</span> 雷达扫描(50能量) ｜ 兵营 <span class="kbd">A</span> 陆战队员 · <span class="kbd">D</span> 突击兵 ｜ 重工 <span class="kbd">S</span> 攻城坦克 · 星港 <span class="kbd">V</span> 女武神 ｜ 农民右键可修理机械/建筑</div>
+              <div><b class="text-fuchsia-300">异星虫群：</b>主巢 <span class="kbd">D</span> 造工虫 · <span class="kbd">C</span> 虫卵加速(50能量) ｜ 血池 <span class="kbd">Z</span> 迅爪虫×2 · <span class="kbd">H</span> 酸液刺蛇 · <span class="kbd">R</span> 蟑螂 ｜ 尖塔 <span class="kbd">T</span> 飞螳 · <span class="kbd">U</span> 泰坦雷兽</div>
+              <div><b class="text-amber-300">以太星灵：</b>核心 <span class="kbd">E</span> 造探针 · <span class="kbd">C</span> 定向时空加速(50能量) ｜ <span class="kbd">W</span> 一键选全部折跃门 ｜ <span class="kbd">B</span>→<span class="kbd">E</span> 水晶 · <span class="kbd">B</span>→<span class="kbd">G</span> 折跃门 · <span class="kbd">V</span>→<span class="kbd">R</span> 机械厂 · <span class="kbd">V</span>→<span class="kbd">S</span> 星门</div>
             </div>
           </div>
 
@@ -190,27 +195,28 @@
     </div>
 
     <!-- BOTTOM CLASSIC 3-ZONE TACTICAL CONSOLE -->
-    <div id="bottomHud" class="hidden z-20 flex items-stretch gap-2 px-2 py-1.5 bg-[#080d17]/95 border-t border-cyan-400/35" style="height: 162px;">
+    <div id="bottomHud" class="hidden z-20 flex items-stretch gap-2 px-2 py-1.5 bg-[#080d17]/95 border-t border-cyan-400/35" style="height: 172px;">
       <!-- LEFT: MINIMAP + QUICK PILLS -->
       <div class="panel rounded-xl p-1.5 flex items-center gap-1.5 shrink-0">
-        <canvas id="minimapCanvas" width="164" height="130" class="rounded border border-cyan-400/50 cursor-crosshair"></canvas>
-        <div class="flex flex-col gap-1 w-14 h-full">
-          <button id="btnAllArmy" class="cmd-btn flex-1 rounded text-[10px] font-black mono text-cyan-300 cursor-pointer" title="F2">F2 全军</button>
-          <button id="btnIdleWorker" class="cmd-btn flex-1 rounded text-[10px] font-black mono text-amber-300 cursor-pointer" title="F1">F1 农民</button>
-          <button id="btnHome" class="cmd-btn flex-1 rounded text-[10px] font-black mono text-emerald-300 cursor-pointer" title="Backspace">基地</button>
+        <canvas id="minimapCanvas" width="168" height="140" class="rounded border border-cyan-400/50 cursor-crosshair"></canvas>
+        <div class="flex flex-col gap-1 w-16 h-full">
+          <button id="btnAllArmy" class="cmd-btn flex-1 rounded text-[10px] font-black mono text-cyan-300 cursor-pointer" title="F2 All Combat Army">F2 全军</button>
+          <button id="btnIdleWorker" class="cmd-btn flex-1 rounded text-[10px] font-black mono text-amber-300 cursor-pointer relative" title="F1 Idle Worker (Ctrl+F1 All)">F1 农民</button>
+          <button id="btnWarpGates" class="hidden cmd-btn flex-1 rounded text-[10px] font-black mono text-yellow-300 cursor-pointer" title="W Select All Warp Gateways">W 折跃门</button>
+          <button id="btnHome" class="cmd-btn flex-1 rounded text-[10px] font-black mono text-emerald-300 cursor-pointer" title="Backspace / ~ Cycle Bases">基地</button>
           <button id="btnPanMode" class="cmd-btn flex-1 rounded text-[10px] font-black mono text-slate-200 cursor-pointer">框选</button>
         </div>
       </div>
 
-      <!-- CENTER: CONTROL GROUPS + SELECTION INSPECTOR -->
+      <!-- CENTER: CONTROL GROUPS (1-9, 0 — UNITS & BUILDINGS) + SELECTION INSPECTOR -->
       <div class="panel rounded-xl p-2 flex-1 min-w-0 flex flex-col gap-1.5">
-        <div class="flex items-center gap-1.5 text-[11px] mono overflow-x-auto">
-          <span class="text-slate-400 font-bold text-[10px] shrink-0">SQUADS</span>
+        <div class="flex items-center gap-1.5 text-[11px] mono overflow-x-auto pb-0.5">
+          <span class="text-slate-400 font-black text-[10px] shrink-0" title="Units & Buildings Control Groups">编队</span>
           <div id="squadBar" class="flex items-center gap-1 shrink-0"></div>
-          <span id="subgroupBadge" class="hidden ml-2 px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-bold shrink-0">Tab 切兵种</span>
-          <span class="ml-auto text-[10px] text-slate-400 hidden xl:inline shrink-0">Alt+1~6 绑定 · Shift+1~6 追加 · 双击居中</span>
+          <span id="subgroupBadge" class="hidden ml-1.5 px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-bold shrink-0">Tab 切子群</span>
+          <span id="squadHint" class="ml-auto text-[10px] text-slate-400 hidden 2xl:inline shrink-0">Alt/Ctrl+数字 或 右键槽位绑定兵/建筑</span>
         </div>
-        <div id="inspectorBox" class="flex-1 min-h-0 flex items-center gap-3 overflow-hidden"></div>
+        <div id="inspectorBox" class="flex-1 min-h-0 flex items-center gap-2.5 overflow-hidden"></div>
       </div>
 
       <!-- RIGHT: 3x3 CLASSIC COMMAND CARD -->
@@ -224,6 +230,8 @@
   let lang = 'zh';
   let hotkeyLayout = 'sc2'; // 'sc2' (authentic StarCraft II standard) | 'grid' (QWE/ASD/ZXC)
   let edgeScrollEnabled = true; // StarCraft II default: ON!
+  let showBldgLabels = true; // Crisp building nameplates on map so every building is unmistakable
+  const GROUP_KEYS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
   const GRID_KEYS = ['Q', 'W', 'E', 'A', 'S', 'D', 'Z', 'X', 'C'];
   const T = (en, zh) => (lang === 'zh' ? zh : en);
 
@@ -294,7 +302,7 @@
     conclave: {
       id: 'conclave', color: '#ffc93c', hull: '#b59448',
       nameEn: 'Aether Conclave', nameZh: '以太星灵',
-      subEn: 'B→E Pylon · B→G Gateway · B→C Cannon · V→R Robo · V→S Stargate', subZh: 'B→E 水晶 · B→G 折跃门 · B→C 光子炮 · V→R 机械厂 · V→S 星门',
+      subEn: 'B→E Pylon · B→G Gateway · W All Gates · V→R Robo · V→S Stargate', subZh: 'B→E 水晶 · B→G 折跃门 · W 选折跃门 · V→R 机械厂 · V→S 星门',
       base: 'cBase', worker: 'cWorker', supply: 'cPylon', refinery: 'cAssim',
       t1: 'cGate', t2: 'cRobo', t3: 'cStargate', upg: 'cForge', turret: 'cCannon',
       basicBldgs: ['cPylon', 'cAssim', 'cGate', 'cForge', 'cCannon', 'cBase'],
@@ -304,49 +312,49 @@
 
   const SPECS = {
     // VANGUARD (Authentic Terran SC2 hotkeys!)
-    vBase:     { f:'vanguard', en:'Command Nexus', zh:'指挥枢纽', bldg:true, base:true, hp:1400, sh:0, arm:2, r:40, sight:320, c:360, g:0, supOut:12, bt:18, train:['vWorker'], ab:'scan', hk:'C' },
-    vSupply:   { f:'vanguard', en:'Supply Depot', zh:'补给站', bldg:true, hp:400, sh:0, arm:1, r:24, sight:200, c:90, g:0, supOut:10, bt:8, hk:'S' },
-    vRefinery: { f:'vanguard', en:'Gas Refinery', zh:'瓦斯厂', bldg:true, ref:true, hp:500, sh:0, arm:1, r:28, sight:200, c:75, g:0, bt:9, hk:'R' },
-    vBarracks: { f:'vanguard', en:'Barracks', zh:'兵营', bldg:true, hp:900, sh:0, arm:1, r:34, sight:240, c:140, g:0, bt:11, train:['vTrooper','vMarauder'], hk:'B' },
-    vEngBay:   { f:'vanguard', en:'Eng. Bay', zh:'工程湾', bldg:true, upg:true, hp:700, sh:0, arm:1, r:30, sight:230, c:120, g:0, bt:10, hk:'E' },
-    vFactory:  { f:'vanguard', en:'Heavy Factory', zh:'重工厂', bldg:true, pre:'vBarracks', hp:1100, sh:0, arm:2, r:36, sight:250, c:150, g:75, bt:13, train:['vTank'], hk:'F' },
-    vStarport: { f:'vanguard', en:'Starport', zh:'星港', bldg:true, pre:'vFactory', hp:1100, sh:0, arm:2, r:36, sight:260, c:150, g:95, bt:14, train:['vValkyrie'], hk:'S' },
-    vTurret:   { f:'vanguard', en:'Defense Turret', zh:'防御炮台', bldg:true, pre:'vEngBay', hp:360, sh:0, arm:1, r:22, sight:290, atk:18, rng:220, cd:0.75, c:110, g:0, bt:9, hk:'T', hitAir:true },
-    vWorker:   { f:'vanguard', en:'Rig Worker', zh:'工程车', worker:true, hp:50, sh:0, arm:0, r:12, spd:106, atk:6, rng:26, cd:1.1, sight:200, c:50, g:0, sup:1, bt:5.5, hk:'S' },
-    vTrooper:  { f:'vanguard', en:'Trooper', zh:'陆战队员', hp:55, sh:0, arm:0, r:11, spd:104, atk:9, rng:155, cd:0.62, sight:250, c:50, g:0, sup:1, bt:5.0, ab:'stim', abHk:'T', hk:'A', hitAir:true },
-    vMarauder: { f:'vanguard', en:'Marauder', zh:'重甲突击兵', hp:130, sh:0, arm:1, r:14, spd:95, atk:16, rng:170, cd:0.98, sight:260, c:95, g:25, sup:2, bt:7.5, ab:'stim', abHk:'T', hk:'D' },
-    vTank:     { f:'vanguard', en:'Siege Tank', zh:'攻城重坦', hp:190, sh:0, arm:2, r:18, spd:84, atk:22, rng:195, cd:1.05, sight:310, c:150, g:100, sup:3, bt:11, ab:'siege', abHk:'E', hk:'S' },
-    vValkyrie: { f:'vanguard', en:'Valkyrie', zh:'女武神战机', air:true, hp:155, sh:0, arm:1, r:16, spd:148, atk:15, rng:185, cd:0.78, sight:320, c:140, g:85, sup:2, bt:10, hk:'V', hitAir:true },
+    vBase:     { f:'vanguard', en:'Command Nexus', zh:'指挥枢纽', sEn:'CC', sZh:'基地', ico:'🏛', bldg:true, base:true, maxEn:200, hp:1400, sh:0, arm:2, r:40, sight:320, c:360, g:0, supOut:12, bt:18, train:['vWorker'], ab:'scan', hk:'C' },
+    vSupply:   { f:'vanguard', en:'Supply Depot', zh:'补给站', sEn:'Supply', sZh:'补给', ico:'📦', bldg:true, hp:400, sh:0, arm:1, r:24, sight:200, c:90, g:0, supOut:10, bt:8, hk:'S' },
+    vRefinery: { f:'vanguard', en:'Gas Refinery', zh:'瓦斯厂', sEn:'Gas', sZh:'瓦斯', ico:'⛽', bldg:true, ref:true, hp:500, sh:0, arm:1, r:28, sight:200, c:75, g:0, bt:9, hk:'R' },
+    vBarracks: { f:'vanguard', en:'Barracks', zh:'兵营', sEn:'Rax', sZh:'兵营', ico:'🪖', bldg:true, hp:900, sh:0, arm:1, r:34, sight:240, c:140, g:0, bt:11, train:['vTrooper','vMarauder'], hk:'B' },
+    vEngBay:   { f:'vanguard', en:'Eng. Bay', zh:'工程湾', sEn:'EngBay', sZh:'工程湾', ico:'🔬', bldg:true, upg:true, hp:700, sh:0, arm:1, r:30, sight:230, c:120, g:0, bt:10, hk:'E' },
+    vFactory:  { f:'vanguard', en:'Heavy Factory', zh:'重工厂', sEn:'Factory', sZh:'重工', ico:'🏭', bldg:true, pre:'vBarracks', hp:1100, sh:0, arm:2, r:36, sight:250, c:150, g:75, bt:13, train:['vTank'], hk:'F' },
+    vStarport: { f:'vanguard', en:'Starport', zh:'星港', sEn:'Starport', sZh:'星港', ico:'✈', bldg:true, pre:'vFactory', hp:1100, sh:0, arm:2, r:36, sight:260, c:150, g:95, bt:14, train:['vValkyrie'], hk:'S' },
+    vTurret:   { f:'vanguard', en:'Defense Turret', zh:'防御炮台', sEn:'Turret', sZh:'炮台', ico:'🎯', bldg:true, pre:'vEngBay', hp:360, sh:0, arm:1, r:22, sight:290, atk:18, rng:220, cd:0.75, c:110, g:0, bt:9, hk:'T', hitAir:true },
+    vWorker:   { f:'vanguard', en:'Rig Worker', zh:'工程车', sEn:'SCV', sZh:'工程车', ico:'👷', worker:true, mech:true, hp:50, sh:0, arm:0, r:12, spd:106, atk:6, rng:26, cd:1.1, sight:200, c:50, g:0, sup:1, bt:5.5, hk:'S' },
+    vTrooper:  { f:'vanguard', en:'Trooper', zh:'陆战队员', sEn:'Marine', sZh:'机枪', ico:'🔫', hp:55, sh:0, arm:0, r:11, spd:104, atk:9, rng:155, cd:0.62, sight:250, c:50, g:0, sup:1, bt:5.0, ab:'stim', abHk:'T', hk:'A', hitAir:true },
+    vMarauder: { f:'vanguard', en:'Marauder', zh:'重甲突击兵', sEn:'Maur', sZh:'掠夺', ico:'🛡', hp:130, sh:0, arm:1, r:14, spd:95, atk:16, rng:170, cd:0.98, sight:260, c:95, g:25, sup:2, bt:7.5, ab:'stim', abHk:'T', hk:'D' },
+    vTank:     { f:'vanguard', en:'Siege Tank', zh:'攻城重坦', sEn:'Tank', sZh:'坦克', ico:'🚜', mech:true, hp:190, sh:0, arm:2, r:18, spd:84, atk:22, rng:195, cd:1.05, sight:310, c:150, g:100, sup:3, bt:11, ab:'siege', abHk:'E', hk:'S' },
+    vValkyrie: { f:'vanguard', en:'Valkyrie', zh:'女武神战机', sEn:'Air', sZh:'战机', ico:'✈', air:true, mech:true, hp:155, sh:0, arm:1, r:16, spd:148, atk:15, rng:185, cd:0.78, sight:320, c:140, g:85, sup:2, bt:10, hk:'V', hitAir:true },
 
     // SWARM (Authentic Zerg SC2 hotkeys!)
-    sBase:     { f:'swarm', en:'Hive Hatchery', zh:'虫群主巢', bldg:true, base:true, creep:320, hp:1450, sh:0, arm:1, r:40, sight:320, c:320, g:0, supOut:12, bt:17, train:['sWorker'], hk:'H' },
-    sSupply:   { f:'swarm', en:'Creep Node', zh:'菌毯囊巢', bldg:true, creep:250, hp:360, sh:0, arm:1, r:23, sight:230, c:85, g:0, supOut:10, bt:7, hk:'N' },
-    sRefinery: { f:'swarm', en:'Extractor', zh:'瓦斯萃取巢', bldg:true, ref:true, creep:120, hp:480, sh:0, arm:1, r:28, sight:200, c:65, g:0, bt:8, hk:'E' },
-    sDen:      { f:'swarm', en:'Spawning Den', zh:'孵化血池', bldg:true, creep:200, hp:920, sh:0, arm:1, r:34, sight:240, c:140, g:0, bt:10, train:['sSkitter','sSpitter','sRavager'], hk:'S' },
-    sEvo:      { f:'swarm', en:'Evolution Pit', zh:'进化腔', bldg:true, upg:true, creep:160, hp:700, sh:0, arm:1, r:30, sight:230, c:110, g:0, bt:10, hk:'V' },
-    sSpire:    { f:'swarm', en:'Apex Spire', zh:'虫群尖塔', bldg:true, pre:'sDen', creep:200, hp:1000, sh:0, arm:1, r:35, sight:250, c:165, g:110, bt:13, train:['sScreecher','sBehemoth'], hk:'S' },
-    sSpine:    { f:'swarm', en:'Spine Crawler', zh:'脊刺地堡', bldg:true, pre:'sEvo', creep:180, hp:380, sh:0, arm:1, r:22, sight:290, atk:21, rng:215, cd:0.85, c:105, g:0, bt:9, hk:'C', hitAir:true },
-    sWorker:   { f:'swarm', en:'Harvester', zh:'工虫', worker:true, hp:48, sh:0, arm:0, r:12, spd:108, atk:6, rng:26, cd:1.05, sight:200, c:50, g:0, sup:1, bt:5.2, hk:'D' },
-    sSkitter:  { f:'swarm', en:'Skitter ×2', zh:'迅爪虫 ×2', hp:42, sh:0, arm:0, r:10, spd:148, atk:7, rng:26, cd:0.50, sight:225, c:50, g:0, sup:1, count:2, bt:4.8, ab:'frenzy', abHk:'F', hk:'Z' },
-    sSpitter:  { f:'swarm', en:'Acid Spitter', zh:'酸液刺蛇', hp:95, sh:0, arm:0, r:13, spd:108, atk:14, rng:170, cd:0.62, sight:265, c:95, g:40, sup:2, bt:7.5, hk:'H', hitAir:true },
-    sRavager:  { f:'swarm', en:'Ravager', zh:'重甲蟑螂', hp:170, sh:0, arm:2, r:15, spd:98, atk:18, rng:130, cd:0.95, sight:260, c:100, g:45, sup:2, bt:8.0, hk:'R' },
-    sScreecher:{ f:'swarm', en:'Screecher', zh:'飞螳翼龙', air:true, hp:135, sh:0, arm:0, r:15, spd:160, atk:15, rng:145, cd:0.76, splash:28, sight:305, c:115, g:85, sup:2, bt:9.0, hk:'T', hitAir:true },
-    sBehemoth: { f:'swarm', en:'Behemoth', zh:'泰坦雷兽', hp:520, sh:0, arm:4, r:23, spd:112, atk:40, rng:42, cd:0.84, splash:54, sight:285, c:270, g:175, sup:5, bt:15, ab:'frenzy', abHk:'F', hk:'U' },
+    sBase:     { f:'swarm', en:'Hive Hatchery', zh:'虫群主巢', sEn:'Hatch', sZh:'主巢', ico:'🟣', bldg:true, base:true, maxEn:200, creep:320, hp:1450, sh:0, arm:1, r:40, sight:320, c:320, g:0, supOut:12, bt:17, train:['sWorker'], ab:'inject', hk:'H' },
+    sSupply:   { f:'swarm', en:'Creep Node', zh:'菌毯囊巢', sEn:'Node', sZh:'囊巢', ico:'🫧', bldg:true, creep:250, hp:360, sh:0, arm:1, r:23, sight:230, c:85, g:0, supOut:10, bt:7, hk:'N' },
+    sRefinery: { f:'swarm', en:'Extractor', zh:'瓦斯萃取巢', sEn:'Gas', sZh:'萃取', ico:'🧪', bldg:true, ref:true, creep:120, hp:480, sh:0, arm:1, r:28, sight:200, c:65, g:0, bt:8, hk:'E' },
+    sDen:      { f:'swarm', en:'Spawning Den', zh:'孵化血池', sEn:'Pool', sZh:'血池', ico:'🦠', bldg:true, creep:200, hp:920, sh:0, arm:1, r:34, sight:240, c:140, g:0, bt:10, train:['sSkitter','sSpitter','sRavager'], hk:'S' },
+    sEvo:      { f:'swarm', en:'Evolution Pit', zh:'进化腔', sEn:'Evo', sZh:'进化腔', ico:'🧬', bldg:true, upg:true, creep:160, hp:700, sh:0, arm:1, r:30, sight:230, c:110, g:0, bt:10, hk:'V' },
+    sSpire:    { f:'swarm', en:'Apex Spire', zh:'虫群尖塔', sEn:'Spire', sZh:'尖塔', ico:'🗼', bldg:true, pre:'sDen', creep:200, hp:1000, sh:0, arm:1, r:35, sight:250, c:165, g:110, bt:13, train:['sScreecher','sBehemoth'], hk:'S' },
+    sSpine:    { f:'swarm', en:'Spine Crawler', zh:'脊刺地堡', sEn:'Spine', sZh:'地刺', ico:'🦂', bldg:true, pre:'sEvo', creep:180, hp:380, sh:0, arm:1, r:22, sight:290, atk:21, rng:215, cd:0.85, c:105, g:0, bt:9, hk:'C', hitAir:true },
+    sWorker:   { f:'swarm', en:'Harvester', zh:'工虫', sEn:'Drone', sZh:'工虫', ico:'👷', worker:true, hp:48, sh:0, arm:0, r:12, spd:108, atk:6, rng:26, cd:1.05, sight:200, c:50, g:0, sup:1, bt:5.2, hk:'D' },
+    sSkitter:  { f:'swarm', en:'Skitter ×2', zh:'迅爪虫 ×2', sEn:'Ling', sZh:'小狗', ico:'🐾', hp:42, sh:0, arm:0, r:10, spd:148, atk:7, rng:26, cd:0.50, sight:225, c:50, g:0, sup:1, count:2, bt:4.8, ab:'frenzy', abHk:'F', hk:'Z' },
+    sSpitter:  { f:'swarm', en:'Acid Spitter', zh:'酸液刺蛇', sEn:'Hydra', sZh:'刺蛇', ico:'🐍', hp:95, sh:0, arm:0, r:13, spd:108, atk:14, rng:170, cd:0.62, sight:265, c:95, g:40, sup:2, bt:7.5, hk:'H', hitAir:true },
+    sRavager:  { f:'swarm', en:'Ravager', zh:'重甲蟑螂', sEn:'Roach', sZh:'蟑螂', ico:'🪲', hp:170, sh:0, arm:2, r:15, spd:98, atk:18, rng:130, cd:0.95, sight:260, c:100, g:45, sup:2, bt:8.0, hk:'R' },
+    sScreecher:{ f:'swarm', en:'Screecher', zh:'飞螳翼龙', sEn:'Muta', sZh:'飞龙', ico:'🦇', air:true, hp:135, sh:0, arm:0, r:15, spd:160, atk:15, rng:145, cd:0.76, splash:28, sight:305, c:115, g:85, sup:2, bt:9.0, hk:'T', hitAir:true },
+    sBehemoth: { f:'swarm', en:'Behemoth', zh:'泰坦雷兽', sEn:'Ultra', sZh:'雷兽', ico:'🦏', hp:520, sh:0, arm:4, r:23, spd:112, atk:40, rng:42, cd:0.84, splash:54, sight:285, c:270, g:175, sup:5, bt:15, ab:'frenzy', abHk:'F', hk:'U' },
 
     // CONCLAVE (Authentic Protoss SC2 hotkeys: B->E Pylon, B->G Gateway, B->F Forge, B->C Cannon, B->A Assimilator, B->N Nexus, V->R Robo, V->S Stargate!)
-    cBase:     { f:'conclave', en:'Aether Core', zh:'星灵核心', bldg:true, base:true, power:210, hp:800, sh:750, arm:1, r:40, sight:320, c:360, g:0, supOut:12, bt:18, train:['cWorker'], ab:'chrono', hk:'N' },
-    cPylon:    { f:'conclave', en:'Energy Pylon', zh:'能量水晶塔', bldg:true, power:245, hp:220, sh:220, arm:1, r:21, sight:240, c:95, g:0, supOut:10, bt:7.5, hk:'E' },
-    cAssim:    { f:'conclave', en:'Assimilator', zh:'瓦斯同化场', bldg:true, ref:true, hp:300, sh:300, arm:1, r:28, sight:200, c:75, g:0, bt:8.5, hk:'A' },
-    cGate:     { f:'conclave', en:'Warp Gateway', zh:'折跃门', bldg:true, needPow:true, hp:520, sh:520, arm:1, r:34, sight:240, c:145, g:0, bt:11, train:['cTemplar','cStalker'], hk:'G' },
-    cForge:    { f:'conclave', en:'Forge Sanctum', zh:'锻造圣殿', bldg:true, needPow:true, upg:true, hp:420, sh:420, arm:1, r:30, sight:230, c:125, g:0, bt:10, hk:'F' },
-    cRobo:     { f:'conclave', en:'Robotics Bay', zh:'机械制造厂', bldg:true, needPow:true, pre:'cGate', hp:520, sh:520, arm:1, r:36, sight:250, c:160, g:95, bt:13, train:['cColossus'], hk:'R' },
-    cStargate: { f:'conclave', en:'Aether Stargate', zh:'星际之门', bldg:true, needPow:true, pre:'cGate', hp:560, sh:560, arm:1, r:36, sight:260, c:155, g:115, bt:14, train:['cVoidRay'], hk:'S' },
-    cCannon:   { f:'conclave', en:'Photon Spire', zh:'光子炮台', bldg:true, needPow:true, pre:'cForge', hp:185, sh:200, arm:1, r:22, sight:290, atk:21, rng:225, cd:0.82, c:120, g:0, bt:9, hk:'C', hitAir:true },
-    cWorker:   { f:'conclave', en:'Phase Probe', zh:'相位探针', worker:true, hp:25, sh:25, arm:0, r:12, spd:112, atk:6, rng:28, cd:1.05, sight:210, c:50, g:0, sup:1, bt:5.5, hk:'E' },
-    cTemplar:  { f:'conclave', en:'Blade Templar', zh:'光刃武士', hp:105, sh:65, arm:1, r:13, spd:122, atk:19, rng:30, cd:0.82, sight:245, c:100, g:0, sup:2, bt:7.5, hk:'Z' },
-    cStalker:  { f:'conclave', en:'Prism Stalker', zh:'棱镜追猎者', hp:85, sh:85, arm:1, r:14, spd:120, atk:15, rng:175, cd:0.92, sight:270, c:120, g:45, sup:2, bt:8.5, ab:'blink', abHk:'B', hk:'S', hitAir:true },
-    cColossus: { f:'conclave', en:'Solar Colossus', zh:'烈日巨像', hp:220, sh:170, arm:1, r:20, spd:92, atk:32, rng:245, cd:1.20, splash:58, sight:315, c:240, g:150, sup:4, bt:14, hk:'C' },
-    cVoidRay:  { f:'conclave', en:'Void Rayship', zh:'虚空光舰', air:true, hp:165, sh:115, arm:1, r:17, spd:132, atk:18, rng:195, cd:0.60, sight:315, c:195, g:120, sup:3, bt:12, hk:'V', hitAir:true }
+    cBase:     { f:'conclave', en:'Aether Core', zh:'星灵核心', sEn:'Nexus', sZh:'基地', ico:'✦', bldg:true, base:true, maxEn:200, power:210, hp:800, sh:750, arm:1, r:40, sight:320, c:360, g:0, supOut:12, bt:18, train:['cWorker'], ab:'chrono', hk:'N' },
+    cPylon:    { f:'conclave', en:'Energy Pylon', zh:'能量水晶塔', sEn:'Pylon', sZh:'水晶', ico:'💎', bldg:true, power:245, hp:220, sh:220, arm:1, r:21, sight:240, c:95, g:0, supOut:10, bt:7.5, hk:'E' },
+    cAssim:    { f:'conclave', en:'Assimilator', zh:'瓦斯同化场', sEn:'Gas', sZh:'气矿', ico:'⛽', bldg:true, ref:true, hp:300, sh:300, arm:1, r:28, sight:200, c:75, g:0, bt:8.5, hk:'A' },
+    cGate:     { f:'conclave', en:'Warp Gateway', zh:'折跃门', sEn:'Gate', sZh:'折跃门', ico:'⛩', bldg:true, needPow:true, hp:520, sh:520, arm:1, r:34, sight:240, c:145, g:0, bt:11, train:['cTemplar','cStalker'], hk:'G' },
+    cForge:    { f:'conclave', en:'Forge Sanctum', zh:'锻造圣殿', sEn:'Forge', sZh:'锻造', ico:'🔥', bldg:true, needPow:true, upg:true, hp:420, sh:420, arm:1, r:30, sight:230, c:125, g:0, bt:10, hk:'F' },
+    cRobo:     { f:'conclave', en:'Robotics Bay', zh:'机械制造厂', sEn:'Robo', sZh:'机械厂', ico:'🤖', bldg:true, needPow:true, pre:'cGate', hp:520, sh:520, arm:1, r:36, sight:250, c:160, g:95, bt:13, train:['cColossus'], hk:'R' },
+    cStargate: { f:'conclave', en:'Aether Stargate', zh:'星际之门', sEn:'SG', sZh:'星门', ico:'🌀', bldg:true, needPow:true, pre:'cGate', hp:560, sh:560, arm:1, r:36, sight:260, c:155, g:115, bt:14, train:['cVoidRay'], hk:'S' },
+    cCannon:   { f:'conclave', en:'Photon Spire', zh:'光子炮台', sEn:'Cannon', sZh:'光子炮', ico:'💠', bldg:true, needPow:true, pre:'cForge', hp:185, sh:200, arm:1, r:22, sight:290, atk:21, rng:225, cd:0.82, c:120, g:0, bt:9, hk:'C', hitAir:true },
+    cWorker:   { f:'conclave', en:'Phase Probe', zh:'相位探针', sEn:'Probe', sZh:'探针', ico:'👷', worker:true, hp:25, sh:25, arm:0, r:12, spd:112, atk:6, rng:28, cd:1.05, sight:210, c:50, g:0, sup:1, bt:5.5, hk:'E' },
+    cTemplar:  { f:'conclave', en:'Blade Templar', zh:'光刃武士', sEn:'Zealot', sZh:'狂热者', ico:'⚔', hp:105, sh:65, arm:1, r:13, spd:122, atk:19, rng:30, cd:0.82, sight:245, c:100, g:0, sup:2, bt:7.5, hk:'Z' },
+    cStalker:  { f:'conclave', en:'Prism Stalker', zh:'棱镜追猎者', sEn:'Stalker', sZh:'追猎', ico:'⚡', hp:85, sh:85, arm:1, r:14, spd:120, atk:15, rng:175, cd:0.92, sight:270, c:120, g:45, sup:2, bt:8.5, ab:'blink', abHk:'B', hk:'S', hitAir:true },
+    cColossus: { f:'conclave', en:'Solar Colossus', zh:'烈日巨像', sEn:'Colos', sZh:'巨像', ico:'☄', hp:220, sh:170, arm:1, r:20, spd:92, atk:32, rng:245, cd:1.20, splash:58, sight:315, c:240, g:150, sup:4, bt:14, hk:'C' },
+    cVoidRay:  { f:'conclave', en:'Void Rayship', zh:'虚空光舰', sEn:'Void', sZh:'虚空', ico:'🛸', air:true, hp:165, sh:115, arm:1, r:17, spd:132, atk:18, rng:195, cd:0.60, sight:315, c:195, g:120, sup:3, bt:12, hk:'V', hitAir:true }
   };
 
   // ===== World Constants =====
@@ -383,8 +391,8 @@
   // ===== Build Lobby Menu =====
   function renderMenu() {
     document.getElementById('menuSubtitle').textContent = T(
-      'Full StarCraft II Keyboard Hotkeys (SC2 Standard + Grid QWE/ASD/ZXC) · A-Move, F1/F2, Backspace, Tab, 1-6 Squads & AI Skirmish.',
-      '完整支持星际争霸 II 经典键位（SC2 标准 + Grid 网格双模式）、A 地板、F1/F2、Tab 切兵种、1-6 编队与三族实时对战'
+      'Authentic StarCraft II Web RTS: 1-0 Unit/Building Control Groups, Per-Base 16/16 & Gas 3/3 Caps, Shift Action Piping, W Warp Gates & Edge Scroll.',
+      '完整复刻星际争霸 II 核心体验：1~0 兵/建筑编队、基地采集上限 (16/16 · 3/3)、Shift 连续队列、W 选折跃门、基地能量技能与边缘滚屏'
     );
     document.getElementById('lblEnemyFaction').textContent = T('OPPONENT AI FACTION', '敌方 AI 阵营');
     document.getElementById('lblDifficulty').textContent = T('AI DIFFICULTY', 'AI 难度');
@@ -463,29 +471,39 @@
 
     const pStart = { x: 8 * TS, y: 7 * TS };
     const eStart = { x: (COLS - 8) * TS, y: (ROWS - 7) * TS };
+    const pNat = { x: 22 * TS, y: 7.5 * TS };
+    const eNat = { x: (COLS - 22) * TS, y: (ROWS - 7.5) * TS };
+    const pGold = { x: 10 * TS, y: (ROWS - 8) * TS };
+    const eGold = { x: (COLS - 10) * TS, y: 8 * TS };
     const resources = [];
     let rid = 1;
-    const addMinerals = (ctr, ang0, gold, n) => {
+    const addMinerals = (ctr, ang0, gold, n, stepA = 0.21, rad = 148) => {
       for (let i = 0; i < n; i++) {
-        const a = ang0 + (i - (n - 1) / 2) * 0.25;
-        resources.push({ id: rid++, type: gold ? 'gold' : 'crystal', x: ctr.x + Math.cos(a) * 145, y: ctr.y + Math.sin(a) * 145, rem: gold ? 1800 : 1200, max: gold ? 1800 : 1200 });
+        const a = ang0 + (i - (n - 1) / 2) * stepA;
+        resources.push({ id: rid++, type: gold ? 'gold' : 'crystal', x: ctr.x + Math.cos(a) * rad, y: ctr.y + Math.sin(a) * rad, rem: gold ? 1800 : 1200, max: gold ? 1800 : 1200 });
       }
     };
     const addGas = (ctr, a) => {
       resources.push({ id: rid++, type: 'gas', x: ctr.x + Math.cos(a) * 165, y: ctr.y + Math.sin(a) * 165, rem: 2200, max: 2200, refId: null });
     };
-    addMinerals(pStart, Math.PI * 1.22, false, 6); addGas(pStart, Math.PI * 0.68); addGas(pStart, -Math.PI * 0.16);
-    addMinerals(eStart, Math.PI * 0.22, false, 6); addGas(eStart, -Math.PI * 0.32); addGas(eStart, Math.PI * 0.84);
-    addMinerals({ x: 22 * TS, y: 7.5 * TS }, -Math.PI * 0.45, false, 5); addGas({ x: 22 * TS, y: 7.5 * TS }, -Math.PI * 0.08);
-    addMinerals({ x: (COLS - 22) * TS, y: (ROWS - 7.5) * TS }, Math.PI * 0.55, false, 5); addGas({ x: (COLS - 22) * TS, y: (ROWS - 7.5) * TS }, Math.PI * 0.92);
-    addMinerals({ x: 10 * TS, y: (ROWS - 8) * TS }, Math.PI * 0.78, true, 5);
-    addMinerals({ x: (COLS - 10) * TS, y: 8 * TS }, -Math.PI * 0.22, true, 5);
+    // Iconic SC2 8 mineral patches (16/16 optimal workers) + 2 gas geysers (3/3 each) per Main & Natural!
+    addMinerals(pStart, Math.PI * 1.22, false, 8, 0.20, 148); addGas(pStart, Math.PI * 0.65); addGas(pStart, -Math.PI * 0.14);
+    addMinerals(eStart, Math.PI * 0.22, false, 8, 0.20, 148); addGas(eStart, -Math.PI * 0.35); addGas(eStart, Math.PI * 0.86);
+    addMinerals(pNat, -Math.PI * 0.45, false, 8, 0.20, 148); addGas(pNat, -Math.PI * 0.05); addGas(pNat, -Math.PI * 0.92);
+    addMinerals(eNat, Math.PI * 0.55, false, 8, 0.20, 148); addGas(eNat, Math.PI * 0.95); addGas(eNat, Math.PI * 0.08);
+    // Gold rich expansions: 6 gold patches (12/12 optimal workers) + 1 gas
+    addMinerals(pGold, Math.PI * 0.78, true, 6, 0.22, 145); addGas(pGold, Math.PI * 0.25);
+    addMinerals(eGold, -Math.PI * 0.22, true, 6, 0.22, 145); addGas(eGold, -Math.PI * 0.75);
+
+    const initGroups = {};
+    for (const k of GROUP_KEYS) initGroups[k] = new Set();
 
     G = {
       tiles, resources,
       watchtower: { x: mc * TS, y: mr * TS, r: 410, owner: 'neutral' },
       fog: new Uint8Array(COLS * ROWS),
-      entities: [], projectiles: [], effects: [], scans: [],
+      entities: [], projectiles: [], effects: [], scans: [], miniPings: [],
+      saturation: new Map(),
       nextId: 100,
       pFaction: setup.playerFaction, eFaction: setup.enemyFaction, diff: setup.difficulty,
       econ: {
@@ -494,14 +512,20 @@
       },
       selected: new Set(),
       activeSubgroupKind: null,
-      groups: { 1: new Set(), 2: new Set(), 3: new Set(), 4: new Set(), 5: new Set(), 6: new Set() },
-      lastGroupTap: { num: 0, at: 0 },
+      groups: initGroups,
+      lastGroupTap: { num: -1, at: 0 },
+      camBookmarks: {
+        F5: { x: pStart.x, y: pStart.y },
+        F6: { x: pNat.x, y: pNat.y },
+        F7: { x: pGold.x, y: pGold.y },
+        F8: { x: mc * TS, y: mr * TS }
+      },
       baseCycleIdx: 0,
       idleWorkerIdx: 0,
       lastAlertPos: { x: pStart.x, y: pStart.y },
       lastUnderAttackAlert: -20,
       actionCount: 0,
-      mode: 'normal', // normal, move, amove, patrol, build:<kind>, ability:<ab>
+      mode: 'normal', // normal, move, amove, patrol, rally, build:<kind>, ability:<ab>
       cmdPage: 'main', // main, buildBasic, buildAdv
       panMode: false,
       paused: false,
@@ -518,7 +542,8 @@
       mouseWin: { x: 0, y: 0, inside: false },
       edgeDir: { x: 0, y: 0 },
       lastClickInfo: { id: null, at: 0 },
-      keys: {}
+      keys: {},
+      altHeld: false
     };
 
     const pf = FACTIONS[G.pFaction], ef = FACTIONS[G.eFaction];
@@ -554,7 +579,7 @@
     centerCam(pStart.x, pStart.y);
     refreshHUD();
     document.getElementById('app').focus();
-    pushAlert(T('Base bound to [5]! Move mouse to screen edges to scroll · Hold Shift to pipe actions!', '主基地已预绑定 [5]！鼠标到屏幕边界自动滚屏 · 按住 Shift 可连续队列多个指令！'), false, pStart);
+    pushAlert(T('Base bound to [5]! Use 1-0 for unit/building groups · Saturation caps shown above bases!', '主基地已预绑定 [5]！数字 1~0 支持兵与建筑编队 · 基地/气矿头顶已实时显示 16/16 与 3/3 上限！'), false, pStart);
     playSfx('done');
   }
 
@@ -569,12 +594,14 @@
       facing: team === 'player' ? 0.6 : -2.4,
       hp: building ? sp.hp * 0.15 : sp.hp,
       sh: building ? 0 : (sp.sh || 0),
+      energy: sp.maxEn ? (building ? 0 : 50) : 0,
       order: { type: 'idle' },
       orderQueue: [], // StarCraft II Shift-queued action pipe!
       atkT: 0, shDelay: 0, flash: 0, sieged: false, stim: 0, frenzy: 0, chrono: 0, abCd: 0,
       cargo: null, cargoAmt: 0, hTimer: 0, lastResId: null,
       underConst: !!building, prog: building ? 0.05 : 1, queue: [],
       rally: sp.train ? { x: x + (team === 'player' ? 76 : -76), y: y + (team === 'player' ? 56 : -56) } : null,
+      workerRally: null, // SC2 Base Mineral/Gas Worker Rally ({ resId, x, y })
       geyserId: null, powered: true, onCreep: false
     };
     G.entities.push(e);
@@ -725,7 +752,31 @@
     showKeyToast(T('Production Cancelled (100% Refund)', '已取消生产（100% 返还资源）'));
     refreshHUD();
   }
+  function cancelBuilding(bldgId) {
+    const b = byId(bldgId);
+    if (!b || b.team !== 'player' || !SPECS[b.kind].bldg || !b.underConst) return false;
+    const sp = SPECS[b.kind];
+    const rc = Math.round(sp.c * 0.75), rg = Math.round(sp.g * 0.75);
+    G.econ.player.c += rc;
+    G.econ.player.g += rg;
+    if (b.geyserId) { const g = G.resources.find(x => x.id === b.geyserId); if (g) g.refId = null; }
+    // Free any worker constructing it
+    for (const w of G.entities) {
+      if (w.team === 'player' && w.order && w.order.type === 'construct' && w.order.bldgId === b.id) advanceNextOrder(w, true);
+    }
+    G.entities = G.entities.filter(e => e.id !== b.id);
+    G.selected.delete(b.id);
+    for (const k of GROUP_KEYS) G.groups[k].delete(b.id);
+    addFx('ring', b.x, b.y, '#ffd166', 0.45, sp.r + 12);
+    addFx('txt', b.x, b.y + 18, '#ffd166', 0.9, `+${rc}C${rg ? ' +' + rg + 'G' : ''}`);
+    recalcSupplyAndAuras();
+    playSfx('select');
+    showKeyToast(T(`Cancelled ${sp.en} (75% Refund)`, `已取消 ${sp.zh}（返还 75% 资源）`));
+    refreshHUD();
+    return true;
+  }
   window._sfCancelQ = cancelQueueSlot;
+  window._sfCancelBldg = cancelBuilding;
   window._sfFocusBldg = (id) => {
     const b = byId(id);
     if (!b) return;
@@ -733,6 +784,24 @@
     G.activeSubgroupKind = b.kind;
     G.cmdPage = 'main';
     centerCam(b.x, b.y);
+    playSfx('select');
+    refreshHUD();
+  };
+  window._sfWireframeClick = (id, ev) => {
+    if (!G) return;
+    const e = byId(id);
+    if (!e) return;
+    if (ev && ev.shiftKey) {
+      G.selected.delete(id);
+    } else if (ev && (ev.ctrlKey || ev.metaKey || ev.altKey)) {
+      const same = getSelectedEntities().filter(x => x.kind === e.kind).map(x => x.id);
+      G.selected = new Set(same);
+      G.activeSubgroupKind = e.kind;
+    } else {
+      G.selected = new Set([id]);
+      G.activeSubgroupKind = e.kind;
+    }
+    G.cmdPage = 'main';
     playSfx('select');
     refreshHUD();
   };
@@ -745,7 +814,14 @@
       const selCands = cands.filter(b => G.selected.has(b.id));
       if (selCands.length) pool = selCands;
     }
-    const b = prefBldg && pool.includes(prefBldg) ? prefBldg : pool.sort((a, b) => a.queue.length - b.queue.length)[0];
+    // Classic SC2 macro load-balancing: distribute evenly across all selected matching buildings!
+    const pickBest = () => pool.slice().sort((a, b) => {
+      if (a.queue.length !== b.queue.length) return a.queue.length - b.queue.length;
+      const ap = a.queue.length ? a.queue[0].prog / Math.max(0.1, a.queue[0].total) : 1;
+      const bp = b.queue.length ? b.queue[0].prog / Math.max(0.1, b.queue[0].total) : 1;
+      return bp - ap;
+    })[0];
+    const b = (prefBldg && pool.length === 1 && pool.includes(prefBldg)) ? prefBldg : pickBest();
     if (!b) return false;
     const needSup = (sp.sup || 1) * (sp.count || 1);
     if (ec.sup + needSup > ec.cap) { if (team === 'player') pushAlert(T('Supply Capped! Build Supply/Pylon/Node', '人口已满！请建造补给建筑'), true); return false; }
@@ -762,7 +838,8 @@
     const lvl = which === 'w' ? ec.wLvl : ec.aLvl;
     if (lvl >= 3) return false;
     const cc = 100 + lvl * 75, cg = 100 + lvl * 75;
-    const b = G.entities.find(e => e.team === team && SPECS[e.kind].upg && !e.underConst && e.powered && e.hp > 0 && e.queue.length === 0);
+    const cands = G.entities.filter(e => e.team === team && SPECS[e.kind].upg && !e.underConst && e.powered && e.hp > 0 && e.queue.length === 0);
+    const b = (team === 'player' ? cands.find(e => G.selected.has(e.id)) : null) || cands[0];
     if (!b) return false;
     if (ec.c < cc || ec.g < cg) { if (team === 'player') pushAlert(T(`Need ${cc}C ${cg}G`, `需要 ${cc} 晶体与 ${cg} 瓦斯`), true); return false; }
     ec.c -= cc; ec.g -= cg;
@@ -773,7 +850,19 @@
 
   function triggerAbility(ab) {
     recordAction();
-    if (ab === 'scan' || ab === 'blink') {
+    if (ab === 'scan' || ab === 'chrono' || ab === 'inject') {
+      const sel = getSelectedEntities();
+      const caster = sel.find(e => e.team === 'player' && SPECS[e.kind].ab === ab && e.energy >= 50);
+      if (!caster) {
+        showKeyToast(T('Need 50 Base Energy', '基地能量不足（需要 50 能量）'));
+        playSfx('attack');
+        return;
+      }
+      G.mode = 'ability:' + ab;
+      refreshHUD();
+      return;
+    }
+    if (ab === 'blink') {
       G.mode = 'ability:' + ab;
       refreshHUD();
       return;
@@ -785,13 +874,6 @@
       if (ab === 'stim' && e.hp > 14) { e.hp -= 10; e.stim = 10; e.abCd = 14; addFx('txt', e.x, e.y + 18, '#ff6b6b', 0.85, 'STIM!'); fired = true; }
       else if (ab === 'siege') { e.sieged = !e.sieged; e.abCd = 1.8; e.order = { type: 'idle' }; addFx('txt', e.x, e.y + 20, '#ffd166', 0.9, e.sieged ? T('SIEGE!', '攻城架设!') : T('MOBILE', '机动')); fired = true; }
       else if (ab === 'frenzy') { e.frenzy = 8; e.abCd = 14; addFx('txt', e.x, e.y + 18, '#f15bb5', 0.85, 'FRENZY!'); fired = true; }
-      else if (ab === 'chrono') {
-        e.abCd = 24;
-        for (const b of G.entities) if (b.team === 'player' && SPECS[b.kind].bldg) b.chrono = 15;
-        addFx('ring', e.x, e.y, '#38d9ff', 1.1, 165);
-        addFx('txt', e.x, e.y + 28, '#38d9ff', 1.2, 'CHRONO +75%!');
-        fired = true;
-      }
     }
     if (fired) playSfx('ability');
   }
@@ -866,6 +948,7 @@
 
     G.scans = G.scans.filter(s => (s.rem -= dt) > 0);
     G.effects = G.effects.filter(fx => (fx.age += dt) < fx.dur);
+    G.miniPings = G.miniPings.filter(mp => (mp.age += rawDt) < mp.dur);
 
     const newSpawns = [];
     for (const e of G.entities) {
@@ -878,6 +961,9 @@
       if (e.frenzy > 0) e.frenzy = Math.max(0, e.frenzy - dt);
       if (e.chrono > 0) e.chrono = Math.max(0, e.chrono - dt);
 
+      if (sp.maxEn && !e.underConst) {
+        e.energy = Math.min(sp.maxEn, e.energy + 1.15 * dt);
+      }
       if (sp.sh > 0 && !e.underConst) {
         if (e.shDelay > 0) e.shDelay -= dt;
         else e.sh = Math.min(sp.sh, e.sh + 11 * dt);
@@ -901,7 +987,7 @@
             } else {
               const cnt = SPECS[done.kind].count || 1;
               for (let n = 0; n < cnt; n++) {
-                newSpawns.push({ kind: done.kind, team: e.team, x: e.x + Math.cos(n + 0.5) * (sp.r + 22), y: e.y + Math.sin(n + 0.5) * (sp.r + 22), rally: e.rally });
+                newSpawns.push({ kind: done.kind, team: e.team, x: e.x + Math.cos(n + 0.5) * (sp.r + 22), y: e.y + Math.sin(n + 0.5) * (sp.r + 22), rally: e.rally, workerRally: e.workerRally });
               }
               if (e.team === 'player') {
                 addFx('ring', e.x, e.y, SPECS[done.kind].worker ? '#ffd166' : '#38d9ff', 0.55, sp.r + 20);
@@ -993,13 +1079,25 @@
         if (!b || !b.underConst) advanceNextOrder(e, true);
         else if (dist(e.x, e.y, b.x, b.y) <= SPECS[b.kind].r + 36) advanceConst(b, dt);
         else moveToward(e, b.x, b.y, dt, SPECS[b.kind].r + 24);
+      } else if (e.order.type === 'repair') {
+        const t = byId(e.order.targetId);
+        if (!t || t.hp >= SPECS[t.kind].hp) advanceNextOrder(e, true);
+        else if (dist(e.x, e.y, t.x, t.y) <= SPECS[t.kind].r + 34) {
+          e.facing = Math.atan2(t.y - e.y, t.x - e.x);
+          t.hp = Math.min(SPECS[t.kind].hp, t.hp + 20 * dt);
+        } else moveToward(e, t.x, t.y, dt, SPECS[t.kind].r + 22);
       }
     }
 
     for (const s of newSpawns) {
       const u = spawn(s.kind, s.team, s.x, s.y, false);
-      if (SPECS[s.kind].worker) assignNearestCrystal(u);
-      else if (s.rally) u.order = { type: 'amove', x: s.rally.x, y: s.rally.y };
+      if (SPECS[s.kind].worker) {
+        if (s.workerRally) {
+          const r = G.resources.find(x => x.id === s.workerRally.resId && x.rem > 0);
+          if (r && (r.type !== 'gas' || r.refId)) { u.order = { type: 'harvest', resId: r.id }; u.lastResId = r.id; }
+          else assignNearestCrystal(u);
+        } else assignNearestCrystal(u);
+      } else if (s.rally) u.order = { type: 'amove', x: s.rally.x, y: s.rally.y };
     }
 
     for (let i = G.projectiles.length - 1; i >= 0; i--) {
@@ -1031,7 +1129,7 @@
         refundOrderBuild(dead.order, dead.team);
         if (dead.orderQueue) for (const q of dead.orderQueue) refundOrderBuild(q, dead.team);
         G.selected.delete(dead.id);
-        for (let k = 1; k <= 6; k++) G.groups[k].delete(dead.id);
+        for (const k of GROUP_KEYS) G.groups[k].delete(dead.id);
         if (dead.geyserId) { const g = G.resources.find(x => x.id === dead.geyserId); if (g) g.refId = null; }
         G.econ[dead.team === 'player' ? 'enemy' : 'player'].kills++;
         addFx('boom', dead.x, dead.y, SPECS[dead.kind].f === 'swarm' ? '#d946ef' : '#ff9f43', SPECS[dead.kind].bldg ? 0.65 : 0.38, SPECS[dead.kind].bldg ? 50 : 24);
@@ -1077,6 +1175,7 @@
     b.hp = Math.min(sp.hp, b.hp + sp.hp * dp);
     if (b.prog >= 1) {
       b.underConst = false; b.sh = sp.sh || 0;
+      if (sp.maxEn) b.energy = 50;
       if (b.team === 'player') { pushAlert(T(`${sp.en} Online`, `${sp.zh} 建造完成`), false, { x: b.x, y: b.y }); playSfx('done'); }
       if (sp.ref && b.geyserId) {
         const w = G.entities.find(u => u.team === b.team && SPECS[u.kind].worker && dist(u.x, u.y, b.x, b.y) < 240);
@@ -1188,21 +1287,78 @@
 
   function recalcSupplyAndAuras() {
     for (const tm of ['player', 'enemy']) {
-      let used = 0, cap = 0;
+      let used = 0, cap = 0, workers = 0, army = 0;
       for (const e of G.entities) {
         if (e.team !== tm || e.hp <= 0) continue;
         const sp = SPECS[e.kind];
         used += sp.sup || 0;
+        if (sp.worker) workers++;
+        else if (!sp.bldg) army += sp.sup || 1;
         if (!e.underConst) cap += sp.supOut || 0;
         for (const q of e.queue) if (q.kind) used += (SPECS[q.kind].sup || 0) * (SPECS[q.kind].count || 1);
       }
-      G.econ[tm].sup = used; G.econ[tm].cap = Math.min(200, Math.max(10, cap));
+      G.econ[tm].sup = used;
+      G.econ[tm].cap = Math.min(200, Math.max(10, cap));
+      G.econ[tm].workers = workers;
+      G.econ[tm].army = army;
     }
     for (const e of G.entities) {
       const sp = SPECS[e.kind];
       e.powered = sp.needPow ? isPowered(e.x, e.y, e.team) : true;
       e.onCreep = (sp.f === 'swarm' && !sp.air) ? isOnCreep(e.x, e.y, e.team) : false;
     }
+
+    // Compute authentic StarCraft II per-base (X/16) & per-gas-refinery (X/3) worker saturation caps!
+    const sat = new Map();
+    for (const tm of ['player', 'enemy']) {
+      const bases = G.entities.filter(e => e.team === tm && SPECS[e.kind].base && !e.underConst && e.hp > 0);
+      const teamWorkers = G.entities.filter(e => e.team === tm && SPECS[e.kind].worker && e.hp > 0);
+      const basePatches = new Map();
+      for (const b of bases) basePatches.set(b.id, []);
+      for (const r of G.resources) {
+        if ((r.type !== 'crystal' && r.type !== 'gold') || r.rem <= 0) continue;
+        let best = null, bd = 320;
+        for (const b of bases) {
+          const d = dist(b.x, b.y, r.x, r.y);
+          if (d < bd) { bd = d; best = b; }
+        }
+        if (best) basePatches.get(best.id).push(r);
+      }
+      for (const b of bases) {
+        const patches = basePatches.get(b.id) || [];
+        const pIds = new Set(patches.map(p => p.id));
+        let cur = 0;
+        for (const w of teamWorkers) {
+          if (w.order.type === 'harvest' && pIds.has(w.order.resId)) cur++;
+          else if (w.order.type === 'return' && w.cargo !== 'gas' && (w.order.baseId === b.id || pIds.has(w.lastResId))) cur++;
+        }
+        sat.set(b.id, {
+          kind: 'base',
+          cur,
+          cap: patches.length * 2,
+          patches: patches.length,
+          rem: patches.reduce((acc, p) => acc + p.rem, 0)
+        });
+      }
+      const refs = G.entities.filter(e => e.team === tm && SPECS[e.kind].ref && !e.underConst && e.hp > 0);
+      for (const rf of refs) {
+        const gRes = G.resources.find(r => r.id === rf.geyserId);
+        let cur = 0;
+        if (rf.geyserId) {
+          for (const w of teamWorkers) {
+            if (w.order.type === 'harvest' && w.order.resId === rf.geyserId) cur++;
+            else if (w.order.type === 'return' && w.cargo === 'gas' && w.lastResId === rf.geyserId) cur++;
+          }
+        }
+        sat.set(rf.id, {
+          kind: 'gas',
+          cur,
+          cap: (gRes && gRes.rem > 0) ? 3 : 0,
+          rem: gRes ? gRes.rem : 0
+        });
+      }
+    }
+    G.saturation = sat;
   }
 
   function updateFog() {
@@ -1278,7 +1434,10 @@
   // ===== Visual FX & Alerts =====
   function addFx(type, x, y, col, dur, extra) { G.effects.push({ type, x, y, col, dur, age: 0, extra }); }
   function pushAlert(msg, danger, pos) {
-    if (pos && G) G.lastAlertPos = pos;
+    if (pos && G) {
+      G.lastAlertPos = pos;
+      if (danger) G.miniPings.push({ x: pos.x, y: pos.y, col: '#ff4757', age: 0, dur: 2.2 });
+    }
     const el = document.createElement('div');
     el.className = `px-3 py-1 rounded-lg text-xs font-bold border shadow ${danger ? 'bg-rose-950/90 border-rose-500 text-rose-200' : 'bg-slate-900/90 border-cyan-400/60 text-cyan-200'}`;
     el.textContent = msg;
@@ -1309,11 +1468,462 @@
     return { x: vw / 2 + (wx - G.cam.x), y: vh / 2 - (wy - G.cam.y) };
   }
 
+  // ===== Bespoke 2.5D Building Architecture Renderer (All 24 Distinct Buildings!) =====
+  function drawPoly(c, sides, r, rot = 0) {
+    c.beginPath();
+    for (let k = 0; k < sides; k++) {
+      const a = k * Math.PI * 2 / sides + rot;
+      const x = Math.cos(a) * r, y = Math.sin(a) * r;
+      k === 0 ? c.moveTo(x, y) : c.lineTo(x, y);
+    }
+    c.closePath();
+  }
+
+  function drawBuilding(c, e, sp, f, accent, t) {
+    const r = sp.r;
+    const flash = e.flash > 0;
+    const active = e.queue && e.queue.length > 0;
+    const spin = active ? 2.6 : 0.7;
+    const pulse = 0.72 + 0.28 * Math.sin(t * (active ? 7 : 3));
+    const baseFill = flash ? '#ffffff' : f.hull;
+
+    // ---- AETHER CONCLAVE (PROTOSS: Gold Armor + Cyan/Amber/Violet Energy) ----
+    if (e.kind === 'cBase') {
+      // Grand 4-winged Golden Nexus Pyramid + Central Blue-White Crystal Spire
+      c.fillStyle = flash ? '#fff' : '#8f7232';
+      c.strokeStyle = accent; c.lineWidth = 2.2;
+      c.beginPath();
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2 + Math.PI / 4;
+        const x1 = Math.cos(a - 0.24) * r, y1 = Math.sin(a - 0.24) * r;
+        const x2 = Math.cos(a + 0.24) * r, y2 = Math.sin(a + 0.24) * r;
+        const xi = Math.cos(a + Math.PI / 4) * (r * 0.62), yi = Math.sin(a + Math.PI / 4) * (r * 0.62);
+        i === 0 ? c.moveTo(x1, y1) : c.lineTo(x1, y1);
+        c.lineTo(x2, y2); c.lineTo(xi, yi);
+      }
+      c.closePath(); c.fill(); c.stroke();
+      // Stepped inner gold terrace
+      c.fillStyle = flash ? '#fff' : '#d4af52';
+      drawPoly(c, 4, r * 0.66, 0); c.fill(); c.stroke();
+      // 4 blue corner energy pylons
+      c.fillStyle = '#38d9ff';
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2 + Math.PI / 4;
+        c.beginPath(); c.arc(Math.cos(a) * r * 0.72, Math.sin(a) * r * 0.72, 4.2, 0, Math.PI * 2); c.fill();
+      }
+      // Radiant Nexus Core Crystal
+      const gr = c.createRadialGradient(0, 0, 2, 0, 0, r * 0.44);
+      gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, '#38e8ff'); gr.addColorStop(1, 'rgba(56,217,255,0)');
+      c.fillStyle = gr; c.beginPath(); c.arc(0, 0, r * 0.44 * pulse, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#e0faff'; drawPoly(c, 4, r * 0.24, Math.PI / 4); c.fill();
+      return;
+    }
+    if (e.kind === 'cPylon') {
+      // Unmistakable Bright Cyan Floating Diamond Crystal + Orbiting Ring!
+      c.strokeStyle = 'rgba(56,224,255,0.55)'; c.lineWidth = 1.4;
+      c.beginPath(); c.arc(0, 0, r * 0.92, t * 1.4, t * 1.4 + Math.PI * 1.3); c.stroke();
+      // Gold stabilizer wings
+      c.fillStyle = flash ? '#fff' : '#c8a245'; c.strokeStyle = accent; c.lineWidth = 1.5;
+      c.beginPath(); c.arc(0, 0, r * 0.78, -0.5, 0.5); c.lineTo(0, 0); c.closePath(); c.fill(); c.stroke();
+      c.beginPath(); c.arc(0, 0, r * 0.78, Math.PI - 0.5, Math.PI + 0.5); c.lineTo(0, 0); c.closePath(); c.fill(); c.stroke();
+      // Vertical bright cyan diamond crystal
+      const gr = c.createRadialGradient(0, 0, 2, 0, 0, r * 0.85);
+      gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.5, '#38e8ff'); gr.addColorStop(1, '#0284c7');
+      c.fillStyle = gr; c.strokeStyle = '#bae6fd'; c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(0, -r * 0.95); c.lineTo(r * 0.58, 0); c.lineTo(0, r * 0.95); c.lineTo(-r * 0.58, 0); c.closePath();
+      c.fill(); c.stroke();
+      return;
+    }
+    if (e.kind === 'cAssim') {
+      // Tri-Claw Golden Extractor Dome over Glowing Green Plasma Geyser
+      c.fillStyle = '#064e3b'; c.beginPath(); c.arc(0, 0, r * 0.88, 0, Math.PI * 2); c.fill();
+      c.fillStyle = flash ? '#fff' : '#b59448'; c.strokeStyle = accent; c.lineWidth = 1.8;
+      for (let i = 0; i < 3; i++) {
+        c.save(); c.rotate(i * Math.PI * 2 / 3 - Math.PI / 2);
+        c.beginPath(); c.moveTo(-7, -r * 0.98); c.lineTo(7, -r * 0.98); c.lineTo(10, -r * 0.25); c.lineTo(-10, -r * 0.25); c.closePath();
+        c.fill(); c.stroke(); c.restore();
+      }
+      c.fillStyle = '#34ff8a'; c.beginPath(); c.arc(0, 0, r * 0.44 * pulse, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#a7f3d0'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, r * 0.22, 0, Math.PI * 2); c.stroke();
+      return;
+    }
+    if (e.kind === 'cGate') {
+      // Iconic Protoss Gateway: Twin Golden Crescent Arches + Swirling Cyan Warp Portal!
+      c.fillStyle = flash ? '#fff' : '#574623';
+      c.beginPath(); c.ellipse(0, 2, r * 0.95, r * 0.85, 0, 0, Math.PI * 2); c.fill();
+      // Swirling cyan warp vortex in the middle
+      const gr = c.createRadialGradient(0, 0, 3, 0, 0, r * 0.64);
+      gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, '#38e8ff'); gr.addColorStop(1, '#0c4a6e');
+      c.fillStyle = gr; c.beginPath(); c.arc(0, 0, r * 0.62, 0, Math.PI * 2); c.fill();
+      c.save(); c.rotate(t * spin);
+      c.strokeStyle = 'rgba(224,250,255,0.85)'; c.lineWidth = 2.2;
+      for (let i = 0; i < 3; i++) {
+        c.beginPath(); c.arc(0, 0, r * 0.42, i * 2.09, i * 2.09 + 1.1); c.stroke();
+      }
+      c.restore();
+      // Left & Right golden archway blades
+      c.fillStyle = flash ? '#fff' : '#d4af52'; c.strokeStyle = accent; c.lineWidth = 2;
+      c.beginPath(); c.arc(0, 0, r * 0.98, Math.PI * 0.62, Math.PI * 1.38); c.arc(0, 0, r * 0.56, Math.PI * 1.38, Math.PI * 0.62, true); c.closePath(); c.fill(); c.stroke();
+      c.beginPath(); c.arc(0, 0, r * 0.98, -Math.PI * 0.38, Math.PI * 0.38); c.arc(0, 0, r * 0.56, Math.PI * 0.38, -Math.PI * 0.38, true); c.closePath(); c.fill(); c.stroke();
+      return;
+    }
+    if (e.kind === 'cForge') {
+      // Forge Sanctum: Warm Bronze-Gold Anvil + Fiery Orange-Amber Plasma Crucible!
+      c.fillStyle = flash ? '#fff' : '#9a6b2f'; c.strokeStyle = '#fb923c'; c.lineWidth = 2;
+      drawPoly(c, 8, r * 0.94, Math.PI / 8); c.fill(); c.stroke();
+      // 4 glowing orange forge heat ducts
+      c.strokeStyle = '#ff9f43'; c.lineWidth = 4;
+      c.beginPath(); c.moveTo(-r * 0.72, 0); c.lineTo(r * 0.72, 0); c.moveTo(0, -r * 0.72); c.lineTo(0, r * 0.72); c.stroke();
+      // Molten amber-orange furnace core
+      const gr = c.createRadialGradient(0, 0, 2, 0, 0, r * 0.48);
+      gr.addColorStop(0, '#fff7ed'); gr.addColorStop(0.5, '#fb923c'); gr.addColorStop(1, '#c2410c');
+      c.fillStyle = gr; c.beginPath(); c.arc(0, 0, r * 0.46 * pulse, 0, Math.PI * 2); c.fill();
+      return;
+    }
+    if (e.kind === 'cRobo') {
+      // Robotics Bay: Wide Rectangular Industrial Golden Gantry Hangar!
+      c.fillStyle = flash ? '#fff' : '#8b7236'; c.strokeStyle = accent; c.lineWidth = 2;
+      c.fillRect(-r * 0.95, -r * 0.78, r * 1.9, r * 1.56);
+      c.strokeRect(-r * 0.95, -r * 0.78, r * 1.9, r * 1.56);
+      // Dark inner assembly bay pit
+      c.fillStyle = '#0f172a';
+      c.fillRect(-r * 0.62, -r * 0.44, r * 1.24, r * 0.88);
+      // Glowing assembly energy rails + dual golden gantry arms
+      c.fillStyle = '#38d9ff';
+      c.fillRect(-r * 0.56, -r * 0.14, r * 1.12, r * 0.28);
+      c.fillStyle = '#fbbf24';
+      const armShift = Math.sin(t * spin * 1.2) * 5;
+      c.fillRect(-r * 0.32 + armShift, -r * 0.62, 6, r * 1.24);
+      c.fillRect(r * 0.18 - armShift, -r * 0.62, 6, r * 1.24);
+      return;
+    }
+    if (e.kind === 'cStargate') {
+      // Stargate: Hollow Circular Golden Halo Ring + 3 Star Prongs + Swirling Violet-Cyan Wormhole!
+      const gr = c.createRadialGradient(0, 0, 2, 0, 0, r * 0.62);
+      gr.addColorStop(0, '#f5d0fe'); gr.addColorStop(0.5, '#c084fc'); gr.addColorStop(1, 'rgba(56,217,255,0.2)');
+      c.fillStyle = gr; c.beginPath(); c.arc(0, 0, r * 0.6, 0, Math.PI * 2); c.fill();
+      // Rotating wormhole star arcs
+      c.save(); c.rotate(-t * spin * 1.4);
+      c.strokeStyle = '#38e8ff'; c.lineWidth = 2;
+      for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(0, 0, r * 0.36, i * 1.57, i * 1.57 + 0.85); c.stroke(); }
+      c.restore();
+      // Outer golden halo ring
+      c.strokeStyle = flash ? '#fff' : '#e0b84c'; c.lineWidth = 7.5;
+      c.beginPath(); c.arc(0, 0, r * 0.78, 0, Math.PI * 2); c.stroke();
+      c.strokeStyle = accent; c.lineWidth = 1.5;
+      c.beginPath(); c.arc(0, 0, r * 0.88, 0, Math.PI * 2); c.stroke();
+      // 3 protruding starlight prongs
+      c.fillStyle = '#fde68a';
+      for (let i = 0; i < 3; i++) {
+        const a = i * Math.PI * 2 / 3 - Math.PI / 2;
+        c.beginPath(); c.arc(Math.cos(a) * r * 0.94, Math.sin(a) * r * 0.94, 5, 0, Math.PI * 2); c.fill();
+      }
+      return;
+    }
+    if (e.kind === 'cCannon') {
+      // Photon Cannon: 3-legged Golden Tripod + Hovering Glowing Cyan-White Plasma Orb!
+      c.fillStyle = flash ? '#fff' : '#b59448'; c.strokeStyle = accent; c.lineWidth = 1.6;
+      for (let i = 0; i < 3; i++) {
+        const a = i * Math.PI * 2 / 3 + Math.PI / 6;
+        c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a - 0.25) * r, Math.sin(a - 0.25) * r); c.lineTo(Math.cos(a + 0.25) * r, Math.sin(a + 0.25) * r); c.closePath(); c.fill(); c.stroke();
+      }
+      const gr = c.createRadialGradient(0, 0, 1, 0, 0, r * 0.56);
+      gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.5, '#38e8ff'); gr.addColorStop(1, '#0284c7');
+      c.fillStyle = gr; c.beginPath(); c.arc(0, 0, r * 0.54 * pulse, 0, Math.PI * 2); c.fill();
+      return;
+    }
+
+    // ---- TERRAN VANGUARD (Steel Fortress + Hazard Stripes + Industrial Lights) ----
+    if (e.kind === 'vBase') {
+      // Command Center: Heavy Beveled Square Fortress + 4 Hazard Pads + Dome + Radar Sweep
+      c.fillStyle = baseFill; c.strokeStyle = accent; c.lineWidth = 2.2;
+      drawPoly(c, 8, r * 1.02, Math.PI / 8); c.fill(); c.stroke();
+      // 4 Yellow hazard corner landing clamps
+      c.fillStyle = '#facc15';
+      for (const [sx, sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]) {
+        c.fillRect(sx * r * 0.58 - 6, sy * r * 0.58 - 6, 12, 12);
+      }
+      // Central steel command dome
+      c.fillStyle = '#334155'; c.strokeStyle = '#94a3b8'; c.lineWidth = 2;
+      c.beginPath(); c.arc(0, 0, r * 0.54, 0, Math.PI * 2); c.fill(); c.stroke();
+      // Rotating Orbital Radar sweep
+      c.save(); c.rotate(t * 1.8);
+      c.strokeStyle = '#38d9ff'; c.lineWidth = 2.5;
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(r * 0.44, 0); c.stroke();
+      c.fillStyle = '#38d9ff'; c.beginPath(); c.arc(r * 0.42, 0, 3.5, 0, Math.PI * 2); c.fill();
+      c.restore();
+      return;
+    }
+    if (e.kind === 'vSupply') {
+      // Supply Depot: Compact Ribbed Industrial Square Bunker with Yellow Trim
+      c.fillStyle = baseFill; c.strokeStyle = accent; c.lineWidth = 2;
+      c.fillRect(-r * 0.85, -r * 0.85, r * 1.7, r * 1.7);
+      c.strokeRect(-r * 0.85, -r * 0.85, r * 1.7, r * 1.7);
+      c.fillStyle = '#1e293b';
+      c.fillRect(-r * 0.55, -r * 0.55, r * 1.1, r * 0.45);
+      c.fillRect(-r * 0.55, r * 0.1, r * 1.1, r * 0.45);
+      c.fillStyle = '#facc15';
+      c.fillRect(-r * 0.85, -3, r * 1.7, 6);
+      return;
+    }
+    if (e.kind === 'vRefinery') {
+      // Gas Refinery: Steel Derrick + Twin Glowing Green Cylindrical Gas Tanks!
+      c.fillStyle = '#1e293b'; c.strokeStyle = accent; c.lineWidth = 2;
+      c.fillRect(-r * 0.88, -r * 0.72, r * 1.76, r * 1.44);
+      c.strokeRect(-r * 0.88, -r * 0.72, r * 1.76, r * 1.44);
+      c.fillStyle = '#22c55e'; c.strokeStyle = '#86efac'; c.lineWidth = 1.5;
+      c.beginPath(); c.arc(-r * 0.34, 0, r * 0.34, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.beginPath(); c.arc(r * 0.34, 0, r * 0.34, 0, Math.PI * 2); c.fill(); c.stroke();
+      return;
+    }
+    if (e.kind === 'vBarracks') {
+      // Barracks: Armored Troop Hangar with Slanted Roof + Lit Amber Deployment Ramp!
+      c.fillStyle = baseFill; c.strokeStyle = accent; c.lineWidth = 2;
+      c.fillRect(-r * 0.92, -r * 0.78, r * 1.84, r * 1.56);
+      c.strokeRect(-r * 0.92, -r * 0.78, r * 1.84, r * 1.56);
+      c.fillStyle = '#334155'; c.fillRect(-r * 0.76, -r * 0.62, r * 1.52, r * 0.68);
+      // Lit front exit ramp door
+      c.fillStyle = active ? '#38d9ff' : '#fbbf24';
+      c.fillRect(-r * 0.52, r * 0.18, r * 1.04, r * 0.44);
+      // Roof vents
+      c.strokeStyle = '#94a3b8'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(-r * 0.5, -r * 0.3); c.lineTo(r * 0.5, -r * 0.3); c.stroke();
+      return;
+    }
+    if (e.kind === 'vEngBay') {
+      // Engineering Bay: Rotating Large Cyan Sensor Dish + Tech Ring!
+      c.fillStyle = baseFill; c.strokeStyle = '#38d9ff'; c.lineWidth = 2;
+      drawPoly(c, 6, r * 0.95, 0); c.fill(); c.stroke();
+      c.save(); c.rotate(t * 2.2);
+      c.strokeStyle = '#7dd3fc'; c.lineWidth = 2.5;
+      c.beginPath(); c.arc(0, 0, r * 0.56, -0.9, 0.9); c.stroke();
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(r * 0.56, 0); c.stroke();
+      c.restore();
+      c.fillStyle = '#38d9ff'; c.beginPath(); c.arc(0, 0, 5, 0, Math.PI * 2); c.fill();
+      return;
+    }
+    if (e.kind === 'vFactory') {
+      // Heavy Factory: Twin Smokestacks + Glowing Orange Smelter Grates!
+      c.fillStyle = baseFill; c.strokeStyle = accent; c.lineWidth = 2;
+      c.fillRect(-r * 0.96, -r * 0.82, r * 1.92, r * 1.64);
+      c.strokeRect(-r * 0.96, -r * 0.82, r * 1.92, r * 1.64);
+      // Glowing orange furnace skylight
+      c.fillStyle = '#f97316';
+      c.fillRect(-r * 0.55, -r * 0.42, r * 0.65, r * 0.84);
+      c.strokeStyle = '#1e293b'; c.lineWidth = 2.5;
+      c.beginPath(); c.moveTo(-r * 0.55, 0); c.lineTo(r * 0.1, 0); c.stroke();
+      // Twin smokestacks on right
+      c.fillStyle = '#0f172a'; c.strokeStyle = '#cbd5e1'; c.lineWidth = 2;
+      c.beginPath(); c.arc(r * 0.48, -r * 0.35, 7, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.beginPath(); c.arc(r * 0.48, r * 0.35, 7, 0, Math.PI * 2); c.fill(); c.stroke();
+      return;
+    }
+    if (e.kind === 'vStarport') {
+      // Starport: Octagonal Illuminated Flight Deck with Bold "H" Helipad + Runway Beacons!
+      c.fillStyle = '#334155'; c.strokeStyle = accent; c.lineWidth = 2.2;
+      drawPoly(c, 8, r * 0.98, Math.PI / 8); c.fill(); c.stroke();
+      c.strokeStyle = 'rgba(56,217,255,0.65)'; c.lineWidth = 1.6;
+      c.beginPath(); c.arc(0, 0, r * 0.68, 0, Math.PI * 2); c.stroke();
+      // Bold H landing pad marking
+      c.strokeStyle = '#facc15'; c.lineWidth = 3.5;
+      c.beginPath();
+      c.moveTo(-r * 0.28, -r * 0.36); c.lineTo(-r * 0.28, r * 0.36);
+      c.moveTo(r * 0.28, -r * 0.36); c.lineTo(r * 0.28, r * 0.36);
+      c.moveTo(-r * 0.28, 0); c.lineTo(r * 0.28, 0);
+      c.stroke();
+      // 4 blinking runway lights
+      c.fillStyle = pulse > 0.8 ? '#38e8ff' : '#0284c7';
+      for (const [bx, by] of [[-1,-1],[1,-1],[1,1],[-1,1]]) {
+        c.beginPath(); c.arc(bx * r * 0.62, by * r * 0.62, 3, 0, Math.PI * 2); c.fill();
+      }
+      return;
+    }
+    if (e.kind === 'vTurret') {
+      // Missile Turret: Steel Pedestal + Rotating Twin Missile Pods!
+      c.fillStyle = baseFill; c.strokeStyle = accent; c.lineWidth = 1.8;
+      c.beginPath(); c.arc(0, 0, r * 0.82, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.save(); c.rotate(-e.facing);
+      c.fillStyle = '#e2e8f0';
+      c.fillRect(-6, -10, 18, 6);
+      c.fillRect(-6, 4, 18, 6);
+      c.fillStyle = '#ef4444';
+      c.fillRect(10, -9, 4, 4); c.fillRect(10, 5, 4, 4);
+      c.restore();
+      return;
+    }
+
+    // ---- CHITIN SWARM (ZERG: Organic Ribbed Carapace, Acid Pools, Bio-Sacs) ----
+    if (e.kind === 'sBase') {
+      // Hive Hatchery: 6-lobed Organic Crater + Breathing Crimson-Violet Larva Core!
+      c.fillStyle = flash ? '#fff' : '#4a1d42'; c.strokeStyle = accent; c.lineWidth = 2.2;
+      c.beginPath();
+      for (let i = 0; i < 12; i++) {
+        const a = i * Math.PI / 6;
+        const rad = i % 2 === 0 ? r * 1.02 : r * 0.78;
+        i === 0 ? c.moveTo(Math.cos(a) * rad, Math.sin(a) * rad) : c.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      c.closePath(); c.fill(); c.stroke();
+      const gr = c.createRadialGradient(0, 0, 3, 0, 0, r * 0.56);
+      gr.addColorStop(0, '#f472b6'); gr.addColorStop(0.55, '#a21caf'); gr.addColorStop(1, '#3b0764');
+      c.fillStyle = gr; c.beginPath(); c.arc(0, 0, r * 0.55 * pulse, 0, Math.PI * 2); c.fill();
+      return;
+    }
+    if (e.kind === 'sSupply') {
+      // Creep Node: Cluster of 3 Pulsing Violet Bio-Sacs
+      c.fillStyle = flash ? '#fff' : '#701a75'; c.strokeStyle = accent; c.lineWidth = 1.6;
+      for (const [ox, oy, sr] of [[0, -6, r * 0.52], [-8, 6, r * 0.44], [8, 6, r * 0.44]]) {
+        c.beginPath(); c.arc(ox, oy, sr * (0.94 + 0.08 * pulse), 0, Math.PI * 2); c.fill(); c.stroke();
+      }
+      c.fillStyle = '#f0abfc'; c.beginPath(); c.arc(0, -5, 4, 0, Math.PI * 2); c.fill();
+      return;
+    }
+    if (e.kind === 'sRefinery') {
+      // Extractor: Fleshy Purple Jaw Clamped over Glowing Green Gas Sac!
+      c.fillStyle = flash ? '#fff' : '#581c57'; c.strokeStyle = accent; c.lineWidth = 2;
+      drawPoly(c, 7, r * 0.95, 0.2); c.fill(); c.stroke();
+      c.fillStyle = '#4ade80';
+      c.beginPath(); c.arc(0, 0, r * 0.48 * pulse, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#bbf7d0'; c.beginPath(); c.arc(-3, -3, r * 0.18, 0, Math.PI * 2); c.fill();
+      return;
+    }
+    if (e.kind === 'sDen') {
+      // Spawning Pool: Jagged Chitin Rim + Vivid Bubbling Neon-Green Acid Pool!
+      c.fillStyle = flash ? '#fff' : '#4a1d42'; c.strokeStyle = accent; c.lineWidth = 2.2;
+      drawPoly(c, 9, r * 0.98, 0); c.fill(); c.stroke();
+      c.fillStyle = '#16a34a'; c.beginPath(); c.ellipse(0, 0, r * 0.68, r * 0.58, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#86efac';
+      c.beginPath(); c.arc(Math.sin(t * 2) * 8, Math.cos(t * 2.5) * 6, 4.5 * pulse, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(-Math.cos(t * 1.8) * 9, Math.sin(t * 2.2) * 5, 3.5, 0, Math.PI * 2); c.fill();
+      return;
+    }
+    if (e.kind === 'sEvo') {
+      // Evolution Pit: Armored Bio-Dome with 3 Glowing Amber-Lime Genetic Cysts!
+      c.fillStyle = flash ? '#fff' : '#5b2149'; c.strokeStyle = accent; c.lineWidth = 2;
+      c.beginPath(); c.arc(0, 0, r * 0.92, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#bef264';
+      for (let i = 0; i < 3; i++) {
+        const a = i * Math.PI * 2 / 3 + t * 0.35;
+        c.beginPath(); c.arc(Math.cos(a) * r * 0.42, Math.sin(a) * r * 0.42, 6 * pulse, 0, Math.PI * 2); c.fill();
+      }
+      return;
+    }
+    if (e.kind === 'sSpire') {
+      // Apex Spire: Tall Spiral Horn Tower with 3 Wing-Fins & Fuchsia Crown!
+      c.fillStyle = flash ? '#fff' : '#581c57'; c.strokeStyle = accent; c.lineWidth = 2;
+      for (let i = 0; i < 3; i++) {
+        const a = i * Math.PI * 2 / 3 - Math.PI / 2;
+        c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a - 0.35) * r, Math.sin(a - 0.35) * r); c.lineTo(Math.cos(a) * r * 1.12, Math.sin(a) * r * 1.12); c.lineTo(Math.cos(a + 0.35) * r, Math.sin(a + 0.35) * r); c.closePath(); c.fill(); c.stroke();
+      }
+      c.fillStyle = '#e879f9'; c.beginPath(); c.arc(0, 0, r * 0.36 * pulse, 0, Math.PI * 2); c.fill();
+      return;
+    }
+    if (e.kind === 'sSpine') {
+      // Spine Crawler: Organic Base + Sharp Curving Bone Spine Tentacle!
+      c.fillStyle = flash ? '#fff' : '#581c57'; c.strokeStyle = accent; c.lineWidth = 1.8;
+      c.beginPath(); c.arc(0, 0, r * 0.85, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.save(); c.rotate(-e.facing);
+      c.fillStyle = '#fde68a'; c.strokeStyle = '#ef4444'; c.lineWidth = 1.4;
+      c.beginPath(); c.moveTo(-4, -6); c.lineTo(r * 1.15, 0); c.lineTo(-4, 6); c.closePath(); c.fill(); c.stroke();
+      c.restore();
+      return;
+    }
+
+    // Fallback polygon
+    c.fillStyle = baseFill; c.strokeStyle = accent; c.lineWidth = 2;
+    drawPoly(c, 6, r, 0); c.fill(); c.stroke();
+  }
+
+  // ===== Distinct Combat Unit & Worker Renderer =====
+  function drawUnit(c, e, sp, f, accent, t) {
+    const r = sp.r;
+    c.fillStyle = e.flash > 0 ? '#ffffff' : f.hull;
+    c.strokeStyle = accent; c.lineWidth = 1.8;
+
+    if (sp.worker) {
+      c.beginPath();
+      c.moveTo(r * 1.1, 0); c.lineTo(0, -r * 0.82); c.lineTo(-r * 0.92, 0); c.lineTo(0, r * 0.82);
+      c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#ffd166'; c.beginPath(); c.arc(0, 0, 3.8, 0, Math.PI * 2); c.fill();
+      return;
+    }
+    if (e.kind === 'cTemplar') {
+      // Zealot with Twin Glowing Cyan Psi-Blades!
+      c.beginPath(); c.arc(0, 0, r * 0.85, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.strokeStyle = '#38e8ff'; c.lineWidth = 2.6;
+      c.beginPath(); c.moveTo(4, -7); c.lineTo(r * 1.45, -5); c.moveTo(4, 7); c.lineTo(r * 1.45, 5); c.stroke();
+      return;
+    }
+    if (e.kind === 'cStalker') {
+      // 4-legged Spider Dragoon Chassis + Cyan Prism Eye
+      c.strokeStyle = accent; c.lineWidth = 2;
+      for (const [lx, ly] of [[1,1],[1,-1],[-1,1],[-1,-1]]) {
+        c.beginPath(); c.moveTo(0, 0); c.lineTo(lx * r * 1.05, ly * r * 1.05); c.stroke();
+      }
+      drawPoly(c, 4, r * 0.78, 0); c.fill(); c.stroke();
+      c.fillStyle = '#38e8ff'; c.beginPath(); c.arc(2, 0, 3.8, 0, Math.PI * 2); c.fill();
+      return;
+    }
+    if (e.kind === 'cColossus') {
+      // Iconic Tall 4-Legged Tripod Strider + Twin Fiery Eyes!
+      c.strokeStyle = '#facc15'; c.lineWidth = 2.4;
+      for (const [lx, ly] of [[1,0.9],[1,-0.9],[-1,0.9],[-1,-0.9]]) {
+        c.beginPath(); c.moveTo(0, 0); c.lineTo(lx * r * 1.18, ly * r * 1.18); c.stroke();
+      }
+      c.beginPath(); c.ellipse(0, 0, r * 0.72, r * 0.56, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#fb923c';
+      c.beginPath(); c.arc(r * 0.35, -4, 3.2, 0, Math.PI * 2); c.arc(r * 0.35, 4, 3.2, 0, Math.PI * 2); c.fill();
+      return;
+    }
+    if (e.kind === 'cVoidRay') {
+      // Twin Crescent-Prong Golden Prism Ship + Glowing Cyan Core
+      c.beginPath();
+      c.moveTo(r * 1.25, -r * 0.45); c.lineTo(-r * 0.85, -r * 0.72); c.lineTo(-r * 0.45, 0);
+      c.lineTo(-r * 0.85, r * 0.72); c.lineTo(r * 1.25, r * 0.45); c.lineTo(r * 0.25, 0);
+      c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#38e8ff'; c.beginPath(); c.arc(2, 0, 4.5, 0, Math.PI * 2); c.fill();
+      return;
+    }
+    if (e.kind === 'vTank') {
+      if (e.sieged) {
+        c.strokeStyle = '#cbd5e1'; c.lineWidth = 3;
+        c.beginPath(); c.moveTo(-r, -r); c.lineTo(r, r); c.moveTo(-r, r); c.lineTo(r, -r); c.stroke();
+      }
+      c.fillStyle = e.flash > 0 ? '#ffffff' : f.hull; c.strokeStyle = accent; c.lineWidth = 2;
+      c.fillRect(-r * 0.82, -r * 0.62, r * 1.64, r * 1.24);
+      c.strokeRect(-r * 0.82, -r * 0.62, r * 1.64, r * 1.24);
+      c.fillStyle = '#e2e8f0'; c.fillRect(0, -3, r * (e.sieged ? 1.4 : 0.98), 6);
+      return;
+    }
+    if (e.kind === 'vMarauder') {
+      c.fillRect(-r * 0.78, -r * 0.82, r * 1.45, r * 1.64);
+      c.strokeRect(-r * 0.78, -r * 0.82, r * 1.45, r * 1.64);
+      c.fillStyle = '#38d9ff'; c.fillRect(r * 0.35, -r * 0.68, r * 0.65, 4); c.fillRect(r * 0.35, r * 0.38, r * 0.65, 4);
+      return;
+    }
+    if (e.kind === 'sBehemoth') {
+      // Ultralisk with Huge Twin Curved Bone Kaiser Blades!
+      c.beginPath(); c.ellipse(0, 0, r * 0.92, r * 0.76, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.strokeStyle = '#fef08a'; c.lineWidth = 3.2;
+      c.beginPath(); c.arc(r * 0.5, -r * 0.35, r * 0.65, -1.2, 0.4); c.stroke();
+      c.beginPath(); c.arc(r * 0.5, r * 0.35, r * 0.65, -0.4, 1.2); c.stroke();
+      return;
+    }
+    if (sp.air) {
+      const flap = e.kind === 'sScreecher' ? Math.sin(t * 14) * 3.5 : 0;
+      c.beginPath();
+      c.moveTo(r * 1.15, 0); c.lineTo(-r * 0.45, -r * 0.95 - flap); c.lineTo(-r * 0.82, 0); c.lineTo(-r * 0.45, r * 0.95 + flap);
+      c.closePath(); c.fill(); c.stroke();
+      return;
+    }
+    c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = accent; c.fillRect(2, -2.5, r * 0.88, 5);
+  }
+
   // ===== Canvas 2.5D Render Loop =====
   function render() {
     if (!G) return;
     const vw = canvas.width / devicePixelRatio, vh = canvas.height / devicePixelRatio;
-    canvas.className = `w-full h-full ${G.mode === 'amove' || G.mode === 'patrol' || G.mode.startsWith('ability:') ? 'cursor-amove' : (G.mode === 'move' ? 'cursor-move' : '')}`;
+    canvas.className = `w-full h-full ${G.mode === 'amove' || G.mode === 'patrol' || G.mode === 'rally' || G.mode.startsWith('ability:') ? 'cursor-amove' : (G.mode === 'move' ? 'cursor-move' : '')}`;
 
     ctx.fillStyle = '#070a12';
     ctx.fillRect(0, 0, vw, vh);
@@ -1369,13 +1979,17 @@
         ctx.beginPath(); ctx.arc(pp.x, pp.y, bsp.power, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.setLineDash([]);
       }
-      ctx.fillStyle = 'rgba(255, 209, 102, 0.14)';
-      ctx.strokeStyle = 'rgba(255, 209, 102, 0.85)';
+      ctx.save();
+      ctx.translate(pp.x, pp.y);
+      ctx.globalAlpha = 0.36;
+      drawBuilding(ctx, { kind: pb.kind, flash: 0, queue: [], facing: 0 }, bsp, FACTIONS[bsp.f], '#ffd166', G.time);
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(255, 209, 102, 0.88)';
       ctx.setLineDash([5, 4]); ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(pp.x, pp.y, bsp.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(pp.x, pp.y, bsp.r + 2, 0, Math.PI * 2); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = '#ffd166'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center';
-      ctx.fillText(`⏳ ${T(bsp.en, bsp.zh)}`, pp.x, pp.y + 4);
+      ctx.fillStyle = '#ffd166'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`⏳ ${bsp.ico}${T(bsp.sEn, bsp.sZh)}`, pp.x, pp.y + bsp.r + 14);
     }
 
     // Draw Shift-queued Waypoint Pipes for selected friendly units!
@@ -1386,6 +2000,7 @@
       if (o.type === 'attack') { const t = byId(o.targetId); return t ? { x: t.x, y: t.y, col: '#ff4757' } : null; }
       if (o.type === 'harvest') { const r = G.resources.find(x => x.id === o.resId); return r ? { x: r.x, y: r.y, col: '#38d9ff' } : null; }
       if (o.type === 'construct') { const b = byId(o.bldgId); return b ? { x: b.x, y: b.y, col: '#ffd166' } : null; }
+      if (o.type === 'repair') { const b = byId(o.targetId); return b ? { x: b.x, y: b.y, col: '#34e89e' } : null; }
       return null;
     };
     for (const id of G.selected) {
@@ -1434,6 +2049,13 @@
           ctx.closePath(); ctx.fill();
         }
       }
+      // Show remaining amount on hover (like SC2!)
+      if (G.hoverWorld && dist(G.hoverWorld.x, G.hoverWorld.y, r.x, r.y) <= 26) {
+        ctx.fillStyle = 'rgba(7,11,20,0.88)'; ctx.fillRect(p.x - 26, p.y - 30, 52, 15);
+        ctx.fillStyle = r.type === 'gas' ? '#45ff8a' : (r.type === 'gold' ? '#ffd147' : '#7dd3fc');
+        ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(`${r.rem}${r.type === 'gas' ? '◉' : '◆'}`, p.x, p.y - 19);
+      }
     }
     {
       const wp = worldToScreen(G.watchtower.x, G.watchtower.y);
@@ -1442,18 +2064,19 @@
       ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(wp.x, wp.y, 8, 0, Math.PI * 2); ctx.fill();
     }
 
+    const boostTargetMode = (G.mode === 'ability:chrono' || G.mode === 'ability:inject');
     for (const e of G.entities) {
       if (e.hp <= 0 || (e.team === 'enemy' && !isVis(e.x, e.y))) continue;
       const sp = SPECS[e.kind], f = FACTIONS[sp.f];
       const p = worldToScreen(e.x, e.y);
-      if (p.x < -80 || p.x > vw + 80 || p.y < -80 || p.y > vh + 80) continue;
+      if (p.x < -100 || p.x > vw + 100 || p.y < -100 || p.y > vh + 100) continue;
       const lift = sp.air ? 16 : 0;
       const accent = e.team === 'player' ? f.color : '#ff4757';
 
       ctx.fillStyle = 'rgba(0,0,0,0.42)';
       ctx.beginPath(); ctx.ellipse(p.x + 3, p.y + 5, sp.r * 0.9, sp.r * 0.6, 0, 0, Math.PI * 2); ctx.fill();
 
-      // Worker mining / construction beam VFX
+      // Worker mining / construction / SCV repair beam VFX
       if (sp.worker && e.order.type === 'harvest') {
         const res = G.resources.find(r => r.id === e.order.resId);
         if (res && dist(e.x, e.y, res.x, res.y) <= 46) {
@@ -1468,24 +2091,42 @@
           ctx.strokeStyle = 'rgba(255,209,102,0.88)';
           ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(bp.x, bp.y); ctx.stroke();
         }
+      } else if (sp.worker && e.order.type === 'repair') {
+        const b = byId(e.order.targetId);
+        if (b && dist(e.x, e.y, b.x, b.y) <= SPECS[b.kind].r + 38) {
+          const bp = worldToScreen(b.x, b.y);
+          ctx.strokeStyle = 'rgba(52,232,158,0.92)';
+          ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(bp.x, bp.y); ctx.stroke();
+        }
       }
 
-      // Pulsing production or holographic construction ring around buildings
+      // Pulsing production, Chrono Boost shimmer, or holographic construction ring around buildings
       if (sp.bldg && e.team === 'player') {
         if (e.underConst) {
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate(G.time * 1.4);
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(G.time * 1.4);
           ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2.2; ctx.setLineDash([8, 6]);
           ctx.beginPath(); ctx.arc(0, 0, sp.r + 7, 0, Math.PI * 2); ctx.stroke();
           ctx.restore();
-        } else if (e.queue.length > 0) {
-          const q0 = e.queue[0];
-          const isW = q0.kind && SPECS[q0.kind].worker;
-          const pulse = 0.45 + 0.45 * Math.sin(G.time * 6.5);
-          ctx.strokeStyle = isW ? `rgba(255, 209, 102, ${pulse})` : `rgba(56, 217, 255, ${pulse})`;
-          ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.arc(p.x, p.y, sp.r + 6, 0, Math.PI * 2); ctx.stroke();
+        } else {
+          if (e.chrono > 0) {
+            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(-G.time * 2.2);
+            ctx.strokeStyle = sp.f === 'swarm' ? '#e879f9' : '#38e8ff';
+            ctx.lineWidth = 2.6; ctx.setLineDash([10, 6]);
+            ctx.beginPath(); ctx.arc(0, 0, sp.r + 10, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          }
+          if (e.queue.length > 0) {
+            const q0 = e.queue[0];
+            const isW = q0.kind && SPECS[q0.kind].worker;
+            const pulse = 0.45 + 0.45 * Math.sin(G.time * 6.5);
+            ctx.strokeStyle = isW ? `rgba(255, 209, 102, ${pulse})` : `rgba(56, 217, 255, ${pulse})`;
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(p.x, p.y, sp.r + 6, 0, Math.PI * 2); ctx.stroke();
+          }
+          if (boostTargetMode) {
+            ctx.strokeStyle = 'rgba(56,232,255,0.65)'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(p.x, p.y, sp.r + 13, 0, Math.PI * 2); ctx.stroke();
+          }
         }
       }
 
@@ -1498,7 +2139,15 @@
         ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, sp.r + 5, sp.r * 0.8 + 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         if (sp.bldg && e.rally) {
           const rp = worldToScreen(e.rally.x, e.rally.y);
-          ctx.strokeStyle = 'rgba(56,217,255,0.6)'; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(rp.x, rp.y); ctx.stroke(); ctx.setLineDash([]);
+          ctx.strokeStyle = 'rgba(56,217,255,0.65)'; ctx.lineWidth = 1.6; ctx.setLineDash([5, 5]);
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(rp.x, rp.y); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = '#38d9ff'; ctx.beginPath(); ctx.arc(rp.x, rp.y, 4, 0, Math.PI * 2); ctx.fill();
+        }
+        if (sp.base && e.workerRally) {
+          const wrp = worldToScreen(e.workerRally.x, e.workerRally.y);
+          ctx.strokeStyle = 'rgba(255,209,102,0.85)'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(wrp.x, wrp.y); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(wrp.x, wrp.y, 4.5, 0, Math.PI * 2); ctx.fill();
         }
       }
 
@@ -1506,65 +2155,71 @@
       ctx.translate(p.x, p.y - lift);
       if (!sp.bldg) ctx.rotate(-e.facing);
       ctx.globalAlpha = e.underConst ? (0.45 + 0.55 * e.prog) : 1;
-      ctx.fillStyle = e.flash > 0 ? '#ffffff' : f.hull;
-      ctx.strokeStyle = accent; ctx.lineWidth = 2;
-
-      if (sp.bldg) {
-        ctx.beginPath();
-        const sides = sp.f === 'conclave' ? 6 : 8;
-        for (let k = 0; k < sides; k++) {
-          const a = k * Math.PI * 2 / sides + Math.PI / 8;
-          const bx = Math.cos(a) * sp.r, by = Math.sin(a) * sp.r;
-          k === 0 ? ctx.moveTo(bx, by) : ctx.lineTo(bx, by);
-        }
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(0, 0, sp.r * 0.34, 0, Math.PI * 2); ctx.fill();
-      } else if (sp.air) {
-        ctx.beginPath();
-        ctx.moveTo(sp.r * 1.1, 0); ctx.lineTo(-sp.r * 0.5, -sp.r * 0.9); ctx.lineTo(-sp.r * 0.8, 0); ctx.lineTo(-sp.r * 0.5, sp.r * 0.9);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-      } else if (e.kind === 'vTank') {
-        if (e.sieged) {
-          ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.moveTo(-sp.r, -sp.r); ctx.lineTo(sp.r, sp.r); ctx.moveTo(-sp.r, sp.r); ctx.lineTo(sp.r, -sp.r); ctx.stroke();
-        }
-        ctx.fillStyle = f.hull; ctx.strokeStyle = accent; ctx.lineWidth = 2;
-        ctx.fillRect(-sp.r * 0.8, -sp.r * 0.6, sp.r * 1.6, sp.r * 1.2);
-        ctx.strokeRect(-sp.r * 0.8, -sp.r * 0.6, sp.r * 1.6, sp.r * 1.2);
-        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, -3, sp.r * (e.sieged ? 1.35 : 0.95), 6);
-      } else if (sp.worker) {
-        // Distinct Worker diamond/industrial silhouette so workers stand out cleanly from soldiers
-        ctx.beginPath();
-        ctx.moveTo(sp.r * 1.05, 0); ctx.lineTo(0, -sp.r * 0.85); ctx.lineTo(-sp.r * 0.95, 0); ctx.lineTo(0, sp.r * 0.85);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(0, 0, 3.8, 0, Math.PI * 2); ctx.fill();
-      } else {
-        ctx.beginPath(); ctx.arc(0, 0, sp.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = accent; ctx.fillRect(2, -2.5, sp.r * 0.85, 5);
-      }
+      if (sp.bldg) drawBuilding(ctx, e, sp, f, accent, G.time);
+      else drawUnit(ctx, e, sp, f, accent, G.time);
       ctx.restore();
 
       if (e.cargo && e.cargoAmt > 0) {
         ctx.fillStyle = e.cargo === 'gas' ? '#45ff8a' : (e.cargo === 'gold' ? '#ffd147' : '#38d9ff');
         ctx.beginPath(); ctx.arc(p.x + Math.cos(e.facing) * 14, p.y - Math.sin(e.facing) * 14, 4, 0, Math.PI * 2); ctx.fill();
       }
-      if (sel || e.hp < sp.hp || e.sh < (sp.sh || 0) || e.underConst) {
+      if (sel || G.altHeld || e.hp < sp.hp || e.sh < (sp.sh || 0) || e.underConst) {
         const bw = Math.max(24, sp.r * 1.8), bx = p.x - bw / 2, by = p.y - lift - sp.r - 10;
-        ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillRect(bx, by, bw, 4);
+        ctx.fillStyle = 'rgba(0,0,0,0.82)'; ctx.fillRect(bx, by, bw, 4);
         ctx.fillStyle = e.team === 'enemy' ? '#ff4757' : '#34e89e';
         ctx.fillRect(bx, by, bw * Math.max(0, e.hp / sp.hp), 4);
         if (sp.sh > 0) { ctx.fillStyle = '#38d9ff'; ctx.fillRect(bx, by - 4, bw * Math.max(0, e.sh / sp.sh), 3); }
+        if (sp.maxEn && !e.underConst && e.team === 'player') {
+          ctx.fillStyle = '#c084fc'; ctx.fillRect(bx, by + 5, bw * Math.max(0, (e.energy || 0) / sp.maxEn), 2.5);
+        }
       }
 
-      // CRYSTAL-CLEAR ON-MAP CONSTRUCTION & TRAINING PROGRESS BARS + LABELS!
+      // ===== SC2 FLOATING PER-BASE (16/16) & PER-GAS (3/3) WORKER SATURATION CAPS! =====
+      if (sp.bldg && e.team === 'player' && !e.underConst && G.saturation.has(e.id)) {
+        const sat = G.saturation.get(e.id);
+        const isOver = sat.cur > sat.cap;
+        const isOpt = sat.cur === sat.cap && sat.cap > 0;
+        const label = `${sat.kind === 'base' ? '👷' : '◉'} ${sat.cur}/${sat.cap}`;
+        ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+        const pillW = Math.max(50, Math.ceil(ctx.measureText(label).width) + 14);
+        const pillX = p.x - pillW / 2;
+        const pillY = p.y - sp.r - 34;
+        ctx.fillStyle = isOver ? 'rgba(127, 29, 29, 0.94)' : (isOpt ? 'rgba(6, 78, 59, 0.92)' : 'rgba(8, 15, 28, 0.92)');
+        ctx.fillRect(pillX, pillY, pillW, 18);
+        ctx.strokeStyle = isOver ? '#fb7185' : (isOpt ? '#34d399' : '#7dd3fc');
+        ctx.lineWidth = isOver ? 1.8 : 1.3;
+        ctx.strokeRect(pillX, pillY, pillW, 18);
+        ctx.fillStyle = isOver ? '#fecdd3' : (isOpt ? '#a7f3d0' : '#f8fafc');
+        ctx.fillText(label, p.x, pillY + 13);
+      }
+
+      // ===== CRISP BUILDING NAMEPLATES (SO EVERY BUILDING IS INSTANTLY DISTINGUISHABLE!) =====
+      if (sp.bldg && showBldgLabels && !e.underConst) {
+        const tag = `${sp.ico} ${T(sp.sEn, sp.sZh)}`;
+        ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+        const tw = Math.max(44, Math.ceil(ctx.measureText(tag).width) + 12);
+        const tx = p.x - tw / 2, ty = p.y + sp.r + 3;
+        ctx.fillStyle = e.team === 'player' ? 'rgba(7, 12, 24, 0.88)' : 'rgba(42, 10, 16, 0.88)';
+        ctx.fillRect(tx, ty, tw, 16);
+        ctx.strokeStyle = e.team === 'player' ? 'rgba(148, 163, 184, 0.50)' : 'rgba(255, 71, 87, 0.58)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(tx, ty, tw, 16);
+        ctx.fillStyle = e.team === 'player' ? '#f1f5f9' : '#fecaca';
+        ctx.fillText(tag, p.x, ty + 11.5);
+      }
+
+      // ===== CRYSTAL-CLEAR ON-MAP CONSTRUCTION & TRAINING PROGRESS BARS + LABELS! =====
       if (sp.bldg && e.team === 'player') {
         if (e.underConst) {
           const pct = Math.round(e.prog * 100);
-          const barW = Math.max(66, sp.r * 2.0), bx = p.x - barW / 2, by = p.y + sp.r + 7;
+          const lbl = `🏗 ${sp.ico}${T(sp.sEn, sp.sZh)} ${pct}%`;
+          ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+          const barW = Math.max(76, Math.ceil(ctx.measureText(lbl).width) + 14);
+          const bx = p.x - barW / 2, by = p.y + sp.r + 5;
           ctx.fillStyle = 'rgba(7,11,20,0.92)'; ctx.fillRect(bx - 2, by - 2, barW + 4, 24);
           ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.2; ctx.strokeRect(bx - 2, by - 2, barW + 4, 24);
-          ctx.fillStyle = '#ffd166'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center';
-          ctx.fillText(`🏗 ${T(sp.en, sp.zh)} ${pct}%`, p.x, by + 9);
+          ctx.fillStyle = '#ffd166';
+          ctx.fillText(lbl, p.x, by + 9.5);
           ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(bx + 2, by + 13, barW - 4, 6);
           ctx.fillStyle = '#ffd166'; ctx.fillRect(bx + 2, by + 13, (barW - 4) * e.prog, 6);
         } else if (e.queue.length > 0) {
@@ -1572,14 +2227,17 @@
           const pct = Math.min(1, q0.prog / Math.max(0.1, q0.total));
           const isW = q0.kind && SPECS[q0.kind].worker;
           const col = q0.upg ? '#d966ff' : (isW ? '#ffd166' : '#38d9ff');
-          const icon = q0.upg ? '⚡' : (isW ? '👷' : '⚔');
-          const nm = q0.upg ? T('Upgrade', '科技') : T(SPECS[q0.kind].en, SPECS[q0.kind].zh);
+          const icon = q0.upg ? '⚡' : (isW ? '👷' : SPECS[q0.kind].ico);
+          const nm = q0.upg ? T('Upgrade', '科技') : T(SPECS[q0.kind].sEn, SPECS[q0.kind].sZh);
           const qTag = e.queue.length > 1 ? ` ×${e.queue.length}` : '';
-          const barW = Math.max(82, sp.r * 2.2), bx = p.x - barW / 2, by = p.y + sp.r + 7;
-          ctx.fillStyle = 'rgba(7,11,20,0.92)'; ctx.fillRect(bx - 3, by - 2, barW + 6, 25);
+          const lbl = `${icon} ${nm} ${Math.round(pct * 100)}%${qTag}`;
+          ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+          const barW = Math.max(84, Math.ceil(ctx.measureText(lbl).width) + 14);
+          const bx = p.x - barW / 2, by = p.y + sp.r + (showBldgLabels ? 22 : 6);
+          ctx.fillStyle = 'rgba(7,11,20,0.94)'; ctx.fillRect(bx - 3, by - 2, barW + 6, 25);
           ctx.strokeStyle = col; ctx.lineWidth = 1.3; ctx.strokeRect(bx - 3, by - 2, barW + 6, 25);
-          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center';
-          ctx.fillText(`${icon} ${nm} ${Math.round(pct * 100)}%${qTag}`, p.x, by + 9);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(lbl, p.x, by + 9.5);
           ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(bx + 2, by + 14, barW - 4, 6);
           ctx.fillStyle = col; ctx.fillRect(bx + 2, by + 14, (barW - 4) * pct, 6);
         }
@@ -1634,11 +2292,16 @@
         ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.arc(p.x, p.y, auraR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
-      ctx.fillStyle = v.ok ? 'rgba(56,255,156,0.30)' : 'rgba(255,70,80,0.30)';
+      // Show live holographic silhouette preview of the actual building shape!
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.globalAlpha = 0.55;
+      drawBuilding(ctx, { kind: k, flash: 0, queue: [], facing: 0 }, sp, FACTIONS[sp.f], v.ok ? '#38ff9c' : '#ff4650', G.time);
+      ctx.restore();
       ctx.strokeStyle = v.ok ? '#38ff9c' : '#ff4650'; ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.arc(p.x, p.y, sp.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(p.x, p.y, sp.r + 3, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
-      ctx.fillText(T(sp.en, sp.zh), p.x, p.y - sp.r - 8);
+      ctx.fillText(`${sp.ico} ${T(sp.en, sp.zh)}`, p.x, p.y - sp.r - 10);
     }
     if (G.drag && !G.panMode) {
       const x = Math.min(G.drag.sx, G.drag.cx), y = Math.min(G.drag.sy, G.drag.cy);
@@ -1695,8 +2358,18 @@
       if (e.hp <= 0 || (e.team === 'enemy' && !isVis(e.x, e.y))) continue;
       const p = toM(e.x, e.y);
       mctx.fillStyle = e.team === 'player' ? FACTIONS[G.pFaction].color : '#ff4757';
-      const sz = SPECS[e.kind].bldg ? 4 : 2.6;
+      const sz = SPECS[e.kind].base ? 5.5 : (SPECS[e.kind].bldg ? 4 : 2.6);
       mctx.fillRect(p.x - sz / 2, p.y - sz / 2, sz, sz);
+    }
+    // Tactical Minimap Ripple Pings!
+    for (const mp of G.miniPings) {
+      const p = toM(mp.x, mp.y);
+      const frac = mp.age / mp.dur;
+      mctx.save();
+      mctx.globalAlpha = Math.max(0, 1 - frac);
+      mctx.strokeStyle = mp.col; mctx.lineWidth = 1.8;
+      mctx.beginPath(); mctx.arc(p.x, p.y, 3 + frac * 18, 0, Math.PI * 2); mctx.stroke();
+      mctx.restore();
     }
     const bx = ((G.cam.x - vw / 2) / WORLD_W) * mw;
     const by = mh - ((G.cam.y + vh / 2) / WORLD_H) * mh;
@@ -1721,7 +2394,7 @@
       f.basicBldgs.forEach((bk, i) => {
         const sp = SPECS[bk];
         const ok = (!sp.pre || hasBldg(sp.pre, 'player')) && ec.c >= sp.c && ec.g >= sp.g;
-        setSlot(i, T(sp.en, sp.zh), `${sp.c}C${sp.g ? ' ' + sp.g + 'G' : ''}`, sp.hk, G.mode === 'build:' + bk, !ok, () => { G.mode = 'build:' + bk; refreshHUD(); });
+        setSlot(i, `${sp.ico} ${T(sp.sEn, sp.sZh)}`, `${sp.c}C${sp.g ? ' ' + sp.g + 'G' : ''}`, sp.hk, G.mode === 'build:' + bk, !ok, () => { G.mode = 'build:' + bk; refreshHUD(); });
       });
       setSlot(8, T('Cancel', '返回'), '', 'ESC', false, false, () => { G.cmdPage = 'main'; G.mode = 'normal'; refreshHUD(); });
       return slots;
@@ -1731,7 +2404,7 @@
       f.advBldgs.forEach((bk, i) => {
         const sp = SPECS[bk];
         const ok = (!sp.pre || hasBldg(sp.pre, 'player')) && ec.c >= sp.c && ec.g >= sp.g;
-        setSlot(i, T(sp.en, sp.zh), `${sp.c}C${sp.g ? ' ' + sp.g + 'G' : ''}`, sp.hk, G.mode === 'build:' + bk, !ok, () => { G.mode = 'build:' + bk; refreshHUD(); });
+        setSlot(i, `${sp.ico} ${T(sp.sEn, sp.sZh)}`, `${sp.c}C${sp.g ? ' ' + sp.g + 'G' : ''}`, sp.hk, G.mode === 'build:' + bk, !ok, () => { G.mode = 'build:' + bk; refreshHUD(); });
       });
       setSlot(8, T('Cancel', '返回'), '', 'ESC', false, false, () => { G.cmdPage = 'main'; G.mode = 'normal'; refreshHUD(); });
       return slots;
@@ -1739,20 +2412,32 @@
 
     if (!primary) return slots;
 
+    if (SPECS[primary.kind].bldg && primary.underConst) {
+      setSlot(8, T('Cancel 75%', '取消建造'), '75%', 'ESC', false, false, () => { cancelBuilding(primary.id); });
+      return slots;
+    }
+
     if (SPECS[primary.kind].bldg && !primary.underConst) {
       const sp = SPECS[primary.kind];
+      const anyPowered = sub.some(b => !b.underConst && b.powered);
       (sp.train || []).forEach((uk, i) => {
         const usp = SPECS[uk];
-        const ok = primary.powered && ec.c >= usp.c && ec.g >= usp.g;
-        setSlot(i, T(usp.en, usp.zh), `${usp.c}C${usp.g ? ' ' + usp.g + 'G' : ''}`, usp.hk, false, !ok, () => { enqueueUnit(uk, 'player', primary); refreshHUD(); });
+        const ok = anyPowered && ec.c >= usp.c && ec.g >= usp.g;
+        // Pass null as prefBldg so multi-selected Gateways/Barracks/Bases load-balance evenly like SC2!
+        setSlot(i, `${usp.ico} ${T(usp.sEn, usp.sZh)}`, `${usp.c}C${usp.g ? ' ' + usp.g + 'G' : ''}`, usp.hk, false, !ok, () => { enqueueUnit(uk, 'player', null); refreshHUD(); });
       });
       if (sp.upg) {
-        if (ec.wLvl < 3) setSlot(0, T(`Weapon +${ec.wLvl+1}`, `武器 +${ec.wLvl+1}`), `${100+ec.wLvl*75}C/G`, 'E', false, primary.queue.length > 0, () => { enqueueUpgrade('w', 'player'); refreshHUD(); });
-        if (ec.aLvl < 3) setSlot(1, T(`Armor +${ec.aLvl+1}`, `护甲 +${ec.aLvl+1}`), `${100+ec.aLvl*75}C/G`, 'A', false, primary.queue.length > 0, () => { enqueueUpgrade('a', 'player'); refreshHUD(); });
+        const anyFreeUpg = sub.some(b => !b.underConst && b.powered && b.queue.length === 0);
+        if (ec.wLvl < 3) setSlot(0, T(`Weapon +${ec.wLvl+1}`, `武器 +${ec.wLvl+1}`), `${100+ec.wLvl*75}C/G`, 'E', false, !anyFreeUpg, () => { enqueueUpgrade('w', 'player'); refreshHUD(); });
+        if (ec.aLvl < 3) setSlot(1, T(`Armor +${ec.aLvl+1}`, `护甲 +${ec.aLvl+1}`), `${100+ec.aLvl*75}C/G`, 'A', false, !anyFreeUpg, () => { enqueueUpgrade('a', 'player'); refreshHUD(); });
+      }
+      if (sp.train) {
+        setSlot(5, T('Set Rally', '设集结点'), '', 'Y', G.mode === 'rally', false, () => { G.mode = G.mode === 'rally' ? 'normal' : 'rally'; refreshHUD(); });
       }
       if (sp.ab) {
-        const nm = sp.ab === 'scan' ? T('Radar Scan', '雷达扫描') : T('Chrono +75%', '时空加速');
-        setSlot(6, nm, primary.abCd > 0 ? `${Math.ceil(primary.abCd)}s` : 'FREE', 'C', G.mode === 'ability:' + sp.ab, primary.abCd > 0, () => triggerAbility(sp.ab));
+        const maxE = Math.max(...sub.map(b => b.energy || 0));
+        const nm = sp.ab === 'scan' ? T('Radar Scan', '雷达扫描') : (sp.ab === 'inject' ? T('Spawn Boost', '虫卵加速') : T('Chrono +75%', '时空加速'));
+        setSlot(6, nm, maxE >= 50 ? '50⚡' : `${Math.floor(maxE)}/50⚡`, 'C', G.mode === 'ability:' + sp.ab, maxE < 50, () => triggerAbility(sp.ab));
       }
       return slots;
     }
@@ -1794,13 +2479,38 @@
     const supEl = document.getElementById('resSupply');
     supEl.textContent = `${ec.sup}/${ec.cap}`;
     supEl.style.color = ec.sup >= ec.cap ? '#fb7185' : '#fcd34d';
+    document.getElementById('hudWorkers').textContent = `👷${ec.workers || 0}`;
+    document.getElementById('hudArmy').textContent = `⚔${ec.army || 0}`;
     document.getElementById('hudUpgrades').textContent = `⚔+${ec.wLvl} 🛡+${ec.aLvl}`;
     document.getElementById('hudTimer').textContent = fmtTime(G.time);
     document.getElementById('btnPanMode').textContent = G.panMode ? T('PAN', '拖屏') : T('BOX', '框选');
     document.getElementById('btnHotkeyMode').textContent = hotkeyLayout === 'sc2' ? T('SC2 Std', 'SC2标准') : 'Grid QWE';
+
+    const lblBtn = document.getElementById('btnBldgLabels');
+    lblBtn.textContent = showBldgLabels ? T('Labels:ON', '建筑名:开') : T('Labels:OFF', '建筑名:关');
+    lblBtn.className = `mono text-[11px] font-black px-2 py-1 rounded cursor-pointer border ${showBldgLabels ? 'bg-cyan-500/20 hover:bg-cyan-500/30 border-cyan-400/60 text-cyan-200' : 'bg-slate-800 hover:bg-slate-700 border-slate-600 text-slate-400'}`;
+
     const edgeBtn = document.getElementById('btnEdgeScroll');
-    edgeBtn.textContent = edgeScrollEnabled ? T('Edge:ON', '边缘滚屏:开') : T('Edge:OFF', '边缘滚屏:关');
+    edgeBtn.textContent = edgeScrollEnabled ? T('Edge:ON', '滚屏:开') : T('Edge:OFF', '滚屏:关');
     edgeBtn.className = `mono text-[11px] font-black px-2 py-1 rounded cursor-pointer border ${edgeScrollEnabled ? 'bg-emerald-500/20 hover:bg-emerald-500/30 border-emerald-400/60 text-emerald-200' : 'bg-slate-800 hover:bg-slate-700 border-slate-600 text-slate-400'}`;
+
+    // Idle Worker Counter Badge (classic SC2 F1 alert!)
+    const idleCnt = G.entities.filter(e => e.team === 'player' && SPECS[e.kind].worker && e.order.type === 'idle' && e.hp > 0).length;
+    const idleBtn = document.getElementById('btnIdleWorker');
+    idleBtn.textContent = idleCnt > 0 ? `F1 闲(${idleCnt})` : T('F1 Work', 'F1 农民');
+    idleBtn.style.borderColor = idleCnt > 0 ? '#ffd166' : '';
+    idleBtn.style.backgroundColor = idleCnt > 0 ? 'rgba(251, 191, 36, 0.25)' : '';
+
+    // Protoss [W] Warp Gateway Quick Button!
+    const wgBtn = document.getElementById('btnWarpGates');
+    if (G.pFaction === 'conclave') {
+      const wgCnt = G.entities.filter(e => e.team === 'player' && e.kind === 'cGate' && !e.underConst && e.hp > 0).length;
+      wgBtn.classList.remove('hidden');
+      wgBtn.textContent = `W 折跃(${wgCnt})`;
+      wgBtn.disabled = wgCnt === 0;
+    } else {
+      wgBtn.classList.add('hidden');
+    }
 
     // Render Top-Left Live Empire Production & Construction Strip (#prodFeed)
     const prodFeed = document.getElementById('prodFeed');
@@ -1813,7 +2523,7 @@
         prodCards.push(`
           <button onclick="window._sfFocusBldg(${e.id})" class="text-left px-2.5 py-1.5 rounded-lg bg-slate-950/90 hover:bg-slate-900 border border-amber-400/70 shadow cursor-pointer w-full">
             <div class="flex items-center justify-between gap-2 text-[11px] font-bold">
-              <span class="text-amber-300 truncate">🏗 ${T(sp.en, sp.zh)}</span>
+              <span class="text-amber-300 truncate">🏗 ${sp.ico} ${T(sp.en, sp.zh)}</span>
               <span class="mono text-white shrink-0">${pct}%</span>
             </div>
             <div class="h-1.5 bg-slate-800 rounded mt-1 overflow-hidden"><div class="h-full bg-amber-400" style="width:${pct}%"></div></div>
@@ -1826,13 +2536,14 @@
         const borderCol = q0.upg ? 'border-fuchsia-400/75' : (isW ? 'border-amber-400/80' : 'border-cyan-400/80');
         const barCol = q0.upg ? 'bg-fuchsia-400' : (isW ? 'bg-amber-400' : 'bg-cyan-400');
         const txtCol = q0.upg ? 'text-fuchsia-300' : (isW ? 'text-amber-300' : 'text-cyan-300');
-        const icon = q0.upg ? '⚡' : (isW ? '👷' : '⚔');
+        const icon = q0.upg ? '⚡' : (isW ? '👷' : SPECS[q0.kind].ico);
         const nm = q0.upg ? T('Upgrade', '科技升级') : T(SPECS[q0.kind].en, SPECS[q0.kind].zh);
         const qTag = e.queue.length > 1 ? ` ×${e.queue.length}` : '';
+        const chTag = e.chrono > 0 ? ' ⚡' : '';
         prodCards.push(`
           <button onclick="window._sfFocusBldg(${e.id})" class="text-left px-2.5 py-1.5 rounded-lg bg-slate-950/90 hover:bg-slate-900 border ${borderCol} shadow cursor-pointer w-full">
             <div class="flex items-center justify-between gap-2 text-[11px] font-bold">
-              <span class="${txtCol} truncate">${icon} ${nm}${qTag}</span>
+              <span class="${txtCol} truncate">${icon} ${nm}${qTag}${chTag}</span>
               <span class="mono text-slate-200 shrink-0">${pct}% · ${remS}s</span>
             </div>
             <div class="h-1.5 bg-slate-800 rounded mt-1 overflow-hidden"><div class="h-full ${barCol}" style="width:${pct}%"></div></div>
@@ -1844,7 +2555,7 @@
       const bsp = SPECS[pb.kind];
       prodCards.push(`
         <div class="px-2.5 py-1 rounded-lg bg-slate-950/80 border border-dashed border-amber-400/60 text-[10px] font-bold text-amber-200 mono">
-          ⏳ ${T('Queued', '排队建造')}: ${T(bsp.en, bsp.zh)}
+          ⏳ ${T('Queued', '排队建造')}: ${bsp.ico} ${T(bsp.en, bsp.zh)}
         </div>`);
     }
     prodFeed.innerHTML = prodCards.length
@@ -1857,24 +2568,40 @@
       if (G.mode === 'amove') modeBanner.textContent = T('ATTACK-MOVE [A]: Left-click (Shift+Click to pipe · Right-click cancel)', '攻击移动 [A]：左键点击（Shift+左键连续队列 · 右键取消）');
       else if (G.mode === 'move') modeBanner.textContent = T('MOVE [M]: Left-click (Shift+Click to pipe · Esc cancel)', '移动 [M]：左键点击目标点（Shift+左键队列 · Esc 取消）');
       else if (G.mode === 'patrol') modeBanner.textContent = T('PATROL [P]: Left-click patrol endpoint (Esc cancel)', '巡逻 [P]：左键点击巡逻终点（Esc 取消）');
+      else if (G.mode === 'rally') modeBanner.textContent = T('SET RALLY [Y]: Left-click ground, mineral, or gas (Esc cancel)', '设集结点 [Y]：左键点击地面、晶矿或气矿（Esc 取消）');
+      else if (G.mode === 'ability:chrono') modeBanner.textContent = T('CHRONO BOOST [C]: Left-click any friendly building (+75% speed · 50⚡)', '时空加速 [C]：左键点击任意己方建筑（+75% 速度 · 消耗 50 能量）');
+      else if (G.mode === 'ability:inject') modeBanner.textContent = T('SPAWN BOOST [C]: Left-click any friendly Swarm building (+75% speed · 50⚡)', '虫卵加速 [C]：左键点击任意己方虫群建筑（+75% 速度 · 消耗 50 能量）');
+      else if (G.mode === 'ability:scan') modeBanner.textContent = T('RADAR SCAN [C]: Left-click target area on map or minimap (50⚡)', '雷达扫描 [C]：左键点击地图或小地图任意位置（消耗 50 能量）');
       else if (G.mode.startsWith('build:')) {
         const sp = SPECS[G.mode.slice(6)];
-        modeBanner.textContent = T(`BUILD ${sp.en.toUpperCase()}: Left-click (Hold Shift to pipe multiple · Right-click cancel)`, `建造 ${sp.zh}：左键放置（按住 Shift 连续队列多个建筑 · 右键取消）`);
+        modeBanner.textContent = T(`BUILD ${sp.en.toUpperCase()}: Left-click (Hold Shift to pipe multiple · Right-click cancel)`, `建造 ${sp.ico} ${sp.zh}：左键放置（按住 Shift 连续队列多个建筑 · 右键取消）`);
       } else if (G.mode.startsWith('ability:')) {
         modeBanner.textContent = T('ABILITY TARGET: Left-click target location (Esc cancel)', '技能目标：左键点击释放位置（Esc 取消）');
       }
     }
 
-    // Control Groups 1..6
+    // Authentic StarCraft II 10 Control Groups (1..9, 0 — BOTH Units AND Buildings!)
     const sb = document.getElementById('squadBar');
     sb.innerHTML = '';
-    for (let k = 1; k <= 6; k++) {
-      const cnt = [...G.groups[k]].filter(byId).length;
+    for (const k of GROUP_KEYS) {
+      const live = [...G.groups[k]].map(byId).filter(Boolean);
+      const cnt = live.length;
+      const isBldgGrp = cnt > 0 && live.every(e => SPECS[e.kind].bldg);
+      const isSelMatch = cnt > 0 && G.selected.size === cnt && live.every(e => G.selected.has(e.id));
+      const ico = cnt > 0 ? SPECS[live[0].kind].ico : '';
       const b = document.createElement('button');
-      b.className = `px-2 py-0.5 rounded border text-[11px] font-bold cursor-pointer ${cnt ? 'bg-cyan-500/20 border-cyan-400/70 text-cyan-200' : 'bg-slate-900 border-slate-700 text-slate-500'}`;
-      b.textContent = cnt ? `${k}(${cnt})` : `${k}`;
+      let cls = 'px-1.5 py-0.5 rounded border text-[10px] font-black cursor-pointer transition flex items-center gap-0.5 shrink-0 ';
+      if (isSelMatch) cls += 'bg-emerald-400/25 border-emerald-400 text-emerald-200 ring-1 ring-emerald-400/60';
+      else if (cnt && isBldgGrp) cls += 'bg-amber-500/20 border-amber-400/70 text-amber-200 hover:bg-amber-500/30';
+      else if (cnt) cls += 'bg-cyan-500/20 border-cyan-400/70 text-cyan-200 hover:bg-cyan-500/30';
+      else cls += 'bg-slate-900/90 border-slate-700/80 text-slate-500 hover:border-slate-500 hover:text-slate-300';
+      b.className = cls;
+      b.innerHTML = cnt ? `<span class="text-white">${k}</span><span>${ico}${cnt}</span>` : `${k}`;
+      b.title = cnt
+        ? T(`[${k}] ${live.length} bound (${SPECS[live[0].kind].en}). Click: select · Double-click: center · Right-click: rebind`, `[${k}] 已编队 ${live.length} 个（${SPECS[live[0].kind].zh}）。左键选中 · 双击居中 · 右键重新绑定`)
+        : T(`[${k}] Empty group. Alt+${k} / Ctrl+${k} or Right-click to bind selected units or buildings`, `[${k}] 空编队。按 Alt+${k} / Ctrl+${k} 或右键此格绑定当前选中的兵或建筑`);
       b.onclick = () => selectControlGroup(k);
-      b.oncontextmenu = (ev) => { ev.preventDefault(); bindControlGroup(k, false); };
+      b.oncontextmenu = (ev) => { ev.preventDefault(); bindControlGroup(k, false, false); };
       sb.appendChild(b);
     }
 
@@ -1883,22 +2610,23 @@
     const subBadge = document.getElementById('subgroupBadge');
     if (kinds.length > 1) {
       subBadge.classList.remove('hidden');
-      subBadge.textContent = `Tab: ${T(SPECS[G.activeSubgroupKind || kinds[0]].en, SPECS[G.activeSubgroupKind || kinds[0]].zh)}`;
+      subBadge.textContent = `Tab: ${SPECS[G.activeSubgroupKind || kinds[0]].ico}${T(SPECS[G.activeSubgroupKind || kinds[0]].sEn, SPECS[G.activeSubgroupKind || kinds[0]].sZh)}`;
     } else subBadge.classList.add('hidden');
 
     const insp = document.getElementById('inspectorBox');
     if (sel.length === 0) {
-      insp.innerHTML = `<div class="text-xs text-slate-400">${T('Press [5] for Base, [F1] Idle Worker, [F2] All Army, or drag green box.', '按 [5] 选主基地、[F1] 空闲农民、[F2] 全军，或拖出绿色选框。')}</div>`;
+      insp.innerHTML = `<div class="text-xs text-slate-400">${T('Press [5] Base, [W] Gateways, [F1] Idle Worker, [F2] Army, or drag green box (works on units AND buildings).', '按 [5] 基地、[W] 折跃门、[F1] 空闲农民、[F2] 全军，或拖选框（支持框选兵和建筑，Alt/Ctrl+1~0 或右键编队格即可编队）。')}</div>`;
     } else if (sel.length === 1) {
       const e = sel[0], sp = SPECS[e.kind];
+      const sat = G.saturation.get(e.id);
       let queuePanel = '';
       if (e.underConst) {
         const pct = Math.round(e.prog * 100);
         queuePanel = `
           <div class="flex-1 min-w-0 p-2 rounded-lg bg-slate-900/90 border border-amber-400/60 space-y-1">
-            <div class="flex justify-between text-xs font-black mono">
-              <span class="text-amber-300">🏗 ${T('Constructing', '正在建造')}</span>
-              <span class="text-white">${pct}%</span>
+            <div class="flex items-center justify-between text-xs font-black mono">
+              <span class="text-amber-300">🏗 ${T('Constructing', '正在建造')} ${pct}%</span>
+              <button onclick="window._sfCancelBldg(${e.id})" class="px-1.5 py-0.5 rounded bg-rose-600/80 hover:bg-rose-500 text-[10px] text-white cursor-pointer">✕ ${T('Cancel 75%','取消 75%')}</button>
             </div>
             <div class="h-2.5 bg-slate-950 rounded overflow-hidden"><div class="h-full bg-amber-400" style="width:${pct}%"></div></div>
           </div>`;
@@ -1909,13 +2637,13 @@
         const isW = q0.kind && SPECS[q0.kind].worker;
         const barCol = q0.upg ? 'bg-fuchsia-400' : (isW ? 'bg-amber-400' : 'bg-cyan-400');
         const txtCol = q0.upg ? 'text-fuchsia-300' : (isW ? 'text-amber-300' : 'text-cyan-300');
-        const icon = q0.upg ? '⚡' : (isW ? '👷' : '⚔');
+        const icon = q0.upg ? '⚡' : (isW ? '👷' : SPECS[q0.kind].ico);
         const nm = q0.upg ? T('Upgrade', '科技升级') : T(SPECS[q0.kind].en, SPECS[q0.kind].zh);
         const slotsHtml = Array.from({ length: 5 }, (_, qi) => {
           const item = e.queue[qi];
           if (!item) return `<div class="h-7 rounded bg-slate-950/80 border border-slate-800 flex items-center justify-center text-[9px] text-slate-600 mono">${qi + 1}</div>`;
           const iw = item.kind && SPECS[item.kind].worker;
-          const lbl = item.upg ? '⚡' : (iw ? '👷' : T(SPECS[item.kind].en.slice(0, 3), SPECS[item.kind].zh.slice(0, 2)));
+          const lbl = item.upg ? '⚡' : (iw ? '👷' : SPECS[item.kind].ico + T(SPECS[item.kind].sEn.slice(0, 3), SPECS[item.kind].sZh.slice(0, 2)));
           return `<button onclick="window._sfCancelQ(${e.id},${qi})" title="${T('Click to cancel & refund','点击取消并全额退还')}" class="h-7 rounded ${qi === 0 ? 'bg-cyan-500/25 border-cyan-400' : 'bg-slate-800 border-slate-600 hover:border-rose-400'} border text-[10px] font-black text-white cursor-pointer truncate px-1">${lbl}</button>`;
         }).join('');
         queuePanel = `
@@ -1932,20 +2660,36 @@
           <div class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/50 text-[11px] mono text-amber-300 font-bold shrink-0">
             ⛓ ${T('Piped Orders', '排队指令')}: ${e.orderQueue.length + 1}
           </div>`;
+      } else if (sat) {
+        const satCol = sat.cur > sat.cap ? 'text-rose-300 border-rose-500/70 bg-rose-950/40' : (sat.cur === sat.cap && sat.cap > 0 ? 'text-emerald-300 border-emerald-400/70 bg-emerald-950/35' : 'text-cyan-200 border-cyan-400/50 bg-slate-900/90');
+        const satTitle = sat.kind === 'base'
+          ? T(`Mineral Saturation: ${sat.cur}/${sat.cap}`, `基地采矿饱和度：${sat.cur}/${sat.cap}`)
+          : T(`Gas Saturation: ${sat.cur}/${sat.cap}`, `气矿采集饱和度：${sat.cur}/${sat.cap}`);
+        const satSub = sat.kind === 'base'
+          ? T(`${sat.patches} patches · ${sat.rem}◆ left`, `${sat.patches} 片矿脉 · 剩余 ${sat.rem}◆`)
+          : T(`${sat.rem}◉ gas remaining`, `剩余瓦斯 ${sat.rem}◉`);
+        queuePanel = `
+          <div class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border ${satCol} space-y-0.5">
+            <div class="text-xs font-black mono">${sat.kind === 'base' ? '👷' : '◉'} ${satTitle}</div>
+            <div class="text-[10px] opacity-85 mono">${satSub}${sat.cur > sat.cap ? T(' · OVERSATURATED!', ' · 超负荷！建议分矿') : ''}</div>
+          </div>`;
       }
       insp.innerHTML = `
-        <div class="w-11 h-11 rounded-lg flex items-center justify-center font-black mono text-xs shrink-0 border" style="border-color:${f.color}; background:rgba(56,217,255,0.12); color:${f.color}">${sp.worker ? '👷' : (sp.hk || '★')}</div>
-        <div class="min-w-[118px] space-y-0.5 shrink-0">
+        <div class="w-11 h-11 rounded-lg flex items-center justify-center font-black text-xl shrink-0 border" style="border-color:${f.color}; background:rgba(56,217,255,0.12); color:${f.color}">${sp.ico}</div>
+        <div class="min-w-[132px] space-y-0.5 shrink-0">
           <div class="flex items-center gap-1.5">
             <span class="font-black text-xs sm:text-sm text-white truncate">${T(sp.en, sp.zh)}</span>
             ${e.sieged ? `<span class="text-[9px] px-1 py-0.5 rounded bg-amber-400 text-slate-950 font-black mono">SIEGE</span>` : ''}
+            ${e.chrono > 0 ? `<span class="text-[9px] px-1 py-0.5 rounded bg-cyan-400 text-slate-950 font-black mono">⚡${Math.ceil(e.chrono)}s</span>` : ''}
             ${!e.powered ? `<span class="text-[9px] px-1 py-0.5 rounded bg-rose-500 text-white font-black mono">NO PWR</span>` : ''}
           </div>
-          <div class="flex flex-wrap gap-x-2.5 text-[10px] mono">
+          <div class="flex flex-wrap gap-x-2 text-[10px] mono">
             <span class="text-emerald-400">HP ${Math.ceil(e.hp)}/${sp.hp}</span>
             ${sp.sh ? `<span class="text-cyan-400">SH ${Math.ceil(e.sh)}/${sp.sh}</span>` : ''}
+            ${sp.maxEn ? `<span class="text-fuchsia-300">⚡ ${Math.floor(e.energy)}/${sp.maxEn}</span>` : ''}
             ${sp.atk ? `<span class="text-amber-300">ATK ${e.sieged ? 46 : sp.atk}+${ec.wLvl * 2}</span>` : ''}
           </div>
+          ${sat && e.queue.length > 0 ? `<div class="text-[10px] mono font-bold ${sat.cur > sat.cap ? 'text-rose-400' : (sat.cur === sat.cap && sat.cap > 0 ? 'text-emerald-400' : 'text-amber-200')}">${sat.kind === 'base' ? '👷' : '◉'} ${T('Cap', '上限')} ${sat.cur}/${sat.cap}</div>` : ''}
           ${sp.worker ? `<div class="text-[10px] text-amber-300/90 mono">${T('Hold Shift to pipe builds & mine','按住 Shift 可连续队列造建筑+采矿')}</div>` : ''}
         </div>
         ${queuePanel}
@@ -1954,13 +2698,15 @@
       insp.innerHTML = `<div class="grid grid-cols-6 sm:grid-cols-8 gap-1 w-full">` + sel.slice(0, 16).map(e => {
         const sp = SPECS[e.kind];
         const pct = Math.max(5, Math.round(e.hp / sp.hp * 100));
+        const shPct = sp.sh ? Math.round(e.sh / sp.sh * 100) : 0;
         const isSub = e.kind === G.activeSubgroupKind;
         const qPct = (sp.bldg && e.queue.length) ? Math.round((e.queue[0].prog / Math.max(0.1, e.queue[0].total)) * 100) : 0;
-        return `<div class="p-1 rounded bg-slate-800/80 border ${isSub ? 'border-emerald-400' : 'border-slate-600/60'} text-center">
-          <div class="text-[9px] font-bold truncate text-slate-200">${sp.worker ? '👷' : ''}${T(sp.en.slice(0,5), sp.zh.slice(0,3))}</div>
+        return `<button onclick="window._sfWireframeClick(${e.id}, event)" title="${T('Click: focus · Shift: remove · Ctrl: select type','左键单选 · Shift移出 · Ctrl全选同类')}" class="p-1 rounded bg-slate-800/85 hover:bg-slate-700/85 border ${isSub ? 'border-emerald-400' : 'border-slate-600/60'} text-center cursor-pointer">
+          <div class="text-[9px] font-bold truncate text-slate-100">${sp.ico}${T(sp.sEn.slice(0,5), sp.sZh.slice(0,3))}</div>
+          ${sp.sh ? `<div class="h-0.5 bg-slate-950 rounded mt-0.5"><div class="h-full bg-cyan-400 rounded" style="width:${shPct}%"></div></div>` : ''}
           <div class="h-1 bg-slate-950 rounded mt-0.5"><div class="h-full bg-emerald-400 rounded" style="width:${pct}%"></div></div>
-          ${qPct > 0 ? `<div class="h-1 bg-slate-950 rounded mt-0.5"><div class="h-full bg-cyan-400 rounded" style="width:${qPct}%"></div></div>` : ''}
-        </div>`;
+          ${qPct > 0 ? `<div class="h-1 bg-slate-950 rounded mt-0.5"><div class="h-full bg-amber-400 rounded" style="width:${qPct}%"></div></div>` : ''}
+        </button>`;
       }).join('') + `</div>`;
     }
 
@@ -1994,16 +2740,26 @@
     if (btn) { btn.classList.add('key-flash'); setTimeout(() => btn.classList.remove('key-flash'), 130); }
   }
 
-  // ===== Control Group & Macro Shortcuts =====
-  function bindControlGroup(k, additive) {
+  // ===== Control Group (1..9, 0 — Units & Buildings + SC2 Steal) & Macro Shortcuts =====
+  function bindControlGroup(k, additive, steal) {
     if (!G || G.selected.size === 0) return;
     recordAction();
+    if (steal) {
+      for (const gk of GROUP_KEYS) {
+        if (gk !== k) for (const id of G.selected) G.groups[gk].delete(id);
+      }
+    }
+    const selList = getSelectedEntities();
+    const isB = selList.length > 0 && selList.every(e => SPECS[e.kind].bldg);
+    const kindTag = isB ? T('buildings', '建筑') : T('units', '单位');
     if (additive) {
       for (const id of G.selected) G.groups[k].add(id);
-      showKeyToast(T(`Shift+${k}: Added to Squad ${k} (${G.groups[k].size})`, `Shift+${k}：追加至编队 ${k}（共 ${G.groups[k].size}）`));
+      showKeyToast(steal
+        ? T(`Steal+${k}: Moved to Group ${k} (${G.groups[k].size})`, `抢编队 [${k}]：已移入编队 ${k}（共 ${G.groups[k].size} ${kindTag}）`)
+        : T(`Shift+${k}: Added to Group ${k} (${G.groups[k].size})`, `Shift+${k}：追加至编队 ${k}（共 ${G.groups[k].size} ${kindTag}）`));
     } else {
       G.groups[k] = new Set(G.selected);
-      showKeyToast(T(`Squad ${k} Bound (${G.groups[k].size})`, `已绑定编队 ${k}（${G.groups[k].size} 单位）`));
+      showKeyToast(T(`Group ${k} Bound (${G.groups[k].size} ${kindTag})`, `已绑定编队 [${k}]（${G.groups[k].size} ${kindTag}）`));
     }
     playSfx('select');
     refreshHUD();
@@ -2025,9 +2781,45 @@
     if (isDouble) {
       const first = byId(valid[0]);
       if (first) centerCam(first.x, first.y);
-      showKeyToast(T(`Squad ${k} Centered`, `双击 [${k}] 镜头居中`));
+      showKeyToast(T(`Group ${k} Centered`, `双击 [${k}] 镜头居中`));
     }
     refreshHUD();
+  }
+
+  function selectAllWarpGates() {
+    if (!G || G.pFaction !== 'conclave') return false;
+    const gates = G.entities.filter(e => e.team === 'player' && e.kind === 'cGate' && !e.underConst && e.hp > 0);
+    if (!gates.length) {
+      showKeyToast(T('No completed Warp Gateways (Build with B→G)', '暂无已建成的折跃门（选探针按 B→G 建造）'));
+      return false;
+    }
+    recordAction();
+    const now = performance.now();
+    const isDouble = (G.lastGroupTap.num === 'W' && (now - G.lastGroupTap.at) < 340);
+    G.lastGroupTap = { num: 'W', at: now };
+    G.selected = new Set(gates.map(g => g.id));
+    G.activeSubgroupKind = 'cGate';
+    G.cmdPage = 'main';
+    playSfx('select');
+    if (isDouble) centerCam(gates[0].x, gates[0].y);
+    showKeyToast(T(`[W] All Warp Gateways (${gates.length})`, `[W] 已全选折跃门 (${gates.length} 座)`));
+    refreshHUD();
+    return true;
+  }
+
+  function handleCameraBookmark(fk, save) {
+    if (!G) return;
+    recordAction();
+    if (save) {
+      G.camBookmarks[fk] = { x: G.cam.x, y: G.cam.y };
+      showKeyToast(T(`Saved Camera Location [${fk}]`, `已保存视角书签 [${fk}]`));
+      playSfx('select');
+    } else if (G.camBookmarks[fk]) {
+      centerCam(G.camBookmarks[fk].x, G.camBookmarks[fk].y);
+      showKeyToast(T(`Camera [${fk}]`, `切换视角 [${fk}]`));
+    } else {
+      showKeyToast(T(`[${fk}] Empty (Shift+${fk} to save)`, `[${fk}] 未绑定视角（按 Shift+${fk} 保存当前视野）`));
+    }
   }
 
   function selectIdleWorkerAction(selectAll) {
@@ -2078,9 +2870,36 @@
       return;
     }
     if (mode === 'ability:scan') {
-      const b = sel.find(e => SPECS[e.kind].ab === 'scan' && e.abCd <= 0);
-      if (b) { b.abCd = 26; G.scans.push({ x: wx, y: wy, r: 340, rem: 12 }); addFx('ring', wx, wy, '#38d9ff', 1.2, 340); updateFog(); playSfx('ability'); recordAction(); }
+      const b = sel.filter(e => SPECS[e.kind].ab === 'scan' && e.energy >= 50).sort((a, b) => b.energy - a.energy)[0];
+      if (b) {
+        b.energy -= 50;
+        G.scans.push({ x: wx, y: wy, r: 340, rem: 12 });
+        addFx('ring', wx, wy, '#38d9ff', 1.2, 340);
+        G.miniPings.push({ x: wx, y: wy, col: '#38d9ff', age: 0, dur: 1.5 });
+        updateFog(); playSfx('ability'); recordAction();
+        showKeyToast(T('Radar Scan Deployed (-50⚡)', '雷达扫描已释放（-50 能量）'));
+      }
       G.mode = 'normal'; refreshHUD();
+      return;
+    }
+    if (mode === 'ability:chrono' || mode === 'ability:inject') {
+      const ab = mode.slice(8);
+      const caster = sel.filter(e => SPECS[e.kind].ab === ab && e.energy >= 50).sort((a, b) => b.energy - a.energy)[0];
+      const target = G.entities.find(e => e.team === 'player' && SPECS[e.kind].bldg && !e.underConst && e.hp > 0 && dist(e.x, e.y, wx, wy) <= SPECS[e.kind].r + 24);
+      if (caster && target) {
+        caster.energy -= 50;
+        target.chrono = 20;
+        const col = ab === 'inject' ? '#d966ff' : '#38d9ff';
+        addFx('ring', target.x, target.y, col, 1.0, SPECS[target.kind].r + 26);
+        addFx('txt', target.x, target.y + 30, col, 1.2, ab === 'inject' ? '🧬 INJECT +75%!' : '⚡ CHRONO +75%!');
+        playSfx('ability'); recordAction();
+        showKeyToast(T(`Boosted ${SPECS[target.kind].en} (+75% · 20s)`, `已加速 ${SPECS[target.kind].zh}（+75% 速度 · 20秒）`));
+        if (!shiftHeld || caster.energy < 50) G.mode = 'normal';
+      } else {
+        showKeyToast(T('Click a completed friendly building to boost!', '请左键点击一座已建成的己方建筑！'));
+        playSfx('attack');
+      }
+      refreshHUD();
       return;
     }
     if (mode === 'ability:blink') {
@@ -2109,6 +2928,33 @@
       return;
     }
     if (!sel.length) return;
+
+    const hasMob = sel.some(u => !SPECS[u.kind].bldg);
+    if (mode === 'rally' || !hasMob) {
+      // Authentic SC2 Rally Point: Bases right-clicking Mineral/Gas set dedicated Worker Rally!
+      recordAction();
+      const clickedRef = G.entities.find(e => e.team === 'player' && SPECS[e.kind].ref && e.hp > 0 && dist(e.x, e.y, wx, wy) <= SPECS[e.kind].r + 16);
+      const clickedRes = clickedRef
+        ? G.resources.find(r => r.id === clickedRef.geyserId && r.rem > 0)
+        : G.resources.find(r => r.rem > 0 && dist(r.x, r.y, wx, wy) <= 34);
+      let setWorkerR = false;
+      for (const b of sel) {
+        if (!SPECS[b.kind].train) continue;
+        if (SPECS[b.kind].base && clickedRes && (clickedRes.type !== 'gas' || clickedRes.refId)) {
+          b.workerRally = { resId: clickedRes.id, x: clickedRes.x, y: clickedRes.y };
+          setWorkerR = true;
+        } else {
+          b.rally = { x: wx, y: wy };
+          if (SPECS[b.kind].base) b.workerRally = null;
+        }
+      }
+      addFx('ping', setWorkerR ? clickedRes.x : wx, setWorkerR ? clickedRes.y : wy, setWorkerR ? '#ffd166' : '#38d9ff', 0.6);
+      playSfx('move');
+      if (setWorkerR) showKeyToast(T('Worker Rally set to Resource!', '基地农民集结点已指向该矿脉/气矿！'));
+      if (mode === 'rally') { G.mode = 'normal'; refreshHUD(); }
+      return;
+    }
+
     if (mode !== 'move') {
       const enemy = G.entities.find(e => e.team === 'enemy' && e.hp > 0 && isVis(e.x, e.y) && dist(e.x, e.y, wx, wy) <= SPECS[e.kind].r + 14);
       if (enemy) {
@@ -2118,7 +2964,28 @@
         if (shiftHeld) showKeyToast(T('Shift-Piped: Focus Attack', 'Shift 队列：集火目标'));
         return;
       }
-      const res = G.resources.find(r => r.rem > 0 && dist(r.x, r.y, wx, wy) <= 34);
+      // Worker smart right-click: resume unfinished building OR Terran SCV repair damaged building/mech!
+      if (sel.some(u => SPECS[u.kind].worker)) {
+        const frTarget = G.entities.find(e => e.team === 'player' && e.hp > 0 && dist(e.x, e.y, wx, wy) <= SPECS[e.kind].r + 16);
+        if (frTarget && frTarget.underConst && SPECS[frTarget.kind].bldg && SPECS[frTarget.kind].f !== 'conclave') {
+          recordAction();
+          for (const u of sel) if (SPECS[u.kind].worker) setUnitOrder(u, { type: 'construct', bldgId: frTarget.id }, !!shiftHeld);
+          addFx('ping', frTarget.x, frTarget.y, '#ffd166', 0.6); playSfx('move');
+          showKeyToast(T('Worker resuming construction', '农民继续建造建筑'));
+          return;
+        }
+        if (frTarget && !frTarget.underConst && frTarget.hp < SPECS[frTarget.kind].hp && SPECS[frTarget.kind].f === 'vanguard' && (SPECS[frTarget.kind].bldg || SPECS[frTarget.kind].mech) && sel.some(u => u.kind === 'vWorker')) {
+          recordAction();
+          for (const u of sel) if (u.kind === 'vWorker') setUnitOrder(u, { type: 'repair', targetId: frTarget.id }, !!shiftHeld);
+          addFx('ping', frTarget.x, frTarget.y, '#34e89e', 0.6); playSfx('move');
+          showKeyToast(T('SCV Repairing target', '工程车前往维修目标'));
+          return;
+        }
+      }
+      const clickedRef = G.entities.find(e => e.team === 'player' && SPECS[e.kind].ref && e.hp > 0 && dist(e.x, e.y, wx, wy) <= SPECS[e.kind].r + 16);
+      const res = clickedRef
+        ? G.resources.find(r => r.id === clickedRef.geyserId && r.rem > 0)
+        : G.resources.find(r => r.rem > 0 && dist(r.x, r.y, wx, wy) <= 34);
       if (res && sel.some(u => SPECS[u.kind].worker)) {
         if (res.type !== 'gas' || res.refId || getPendingBuildOrders('player').some(p => p.geyserId === res.id)) {
           recordAction();
@@ -2131,13 +2998,6 @@
           return;
         }
       }
-    }
-    const hasMob = sel.some(u => !SPECS[u.kind].bldg);
-    if (!hasMob) {
-      recordAction();
-      for (const b of sel) if (SPECS[b.kind].train) b.rally = { x: wx, y: wy };
-      addFx('ping', wx, wy, '#38d9ff', 0.55); playSfx('move');
-      return;
     }
     recordAction();
     const mobs = sel.filter(u => !SPECS[u.kind].bldg);
@@ -2206,9 +3066,11 @@
     if (d.moved && !G.panMode) {
       const p0 = screenToWorld(d.sx, d.sy), p1 = screenToWorld(d.cx, d.cy);
       const x0 = Math.min(p0.x, p1.x), x1 = Math.max(p0.x, p1.x), y0 = Math.min(p0.y, p1.y), y1 = Math.max(p0.y, p1.y);
-      const inside = G.entities.filter(u => u.team === 'player' && !SPECS[u.kind].bldg && u.x >= x0 && u.x <= x1 && u.y >= y0 && u.y <= y1);
-      const combat = inside.filter(u => !SPECS[u.kind].worker);
-      const pick = combat.length ? combat : inside;
+      const unitsInside = G.entities.filter(u => u.team === 'player' && !SPECS[u.kind].bldg && u.x >= x0 && u.x <= x1 && u.y >= y0 && u.y <= y1);
+      const combat = unitsInside.filter(u => !SPECS[u.kind].worker);
+      // Authentic SC2 box priority: Combat Units > Workers > Buildings (so you CAN box-select buildings & group them!)
+      const bldgsInside = unitsInside.length ? [] : G.entities.filter(u => u.team === 'player' && SPECS[u.kind].bldg && u.x >= x0 && u.x <= x1 && u.y >= y0 && u.y <= y1);
+      const pick = combat.length ? combat : (unitsInside.length ? unitsInside : bldgsInside);
       if (pick.length) {
         if (!d.shift) G.selected.clear();
         for (const u of pick) G.selected.add(u.id);
@@ -2258,7 +3120,9 @@
     const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     const ny = Math.max(0, Math.min(1, 1 - (e.clientY - rect.top) / rect.height));
     const wx = nx * WORLD_W, wy = ny * WORLD_H;
-    if (e.button === 2 || G.mode === 'amove' || G.mode === 'move' || G.mode === 'patrol' || G.mode === 'ability:scan') {
+    if (e.button === 2 || G.mode === 'amove' || G.mode === 'move' || G.mode === 'patrol' || G.mode === 'rally' || G.mode === 'ability:scan') {
+      const col = G.mode === 'amove' ? '#ff4757' : (G.mode === 'ability:scan' ? '#38d9ff' : '#38ff9c');
+      G.miniPings.push({ x: wx, y: wy, col, age: 0, dur: 1.0 });
       issueSmartAt(wx, wy, e.button === 2 ? 'normal' : G.mode, e.shiftKey);
       return;
     }
@@ -2280,6 +3144,7 @@
   });
   window.addEventListener('blur', () => {
     if (G && G.mouseWin) G.mouseWin.inside = false;
+    if (G) G.altHeld = false;
     miniDrag = false;
   });
   window.addEventListener('pointerup', () => { miniDrag = false; });
@@ -2288,6 +3153,7 @@
   window.addEventListener('keydown', e => {
     if (!G || G.over) return;
     G.keys[e.code] = true;
+    G.altHeld = e.altKey;
 
     if (e.code === 'F9') { e.preventDefault(); toggleHotkeyModal(); return; }
     if (!hotkeyModal.classList.contains('hidden')) {
@@ -2321,6 +3187,12 @@
       }
       return;
     }
+    // SC2 Camera Location Hotkeys: F5..F8 (Shift/Ctrl/Alt + F5..F8 to save)
+    if (/^F[5-8]$/.test(e.code)) {
+      e.preventDefault();
+      handleCameraBookmark(e.code, e.shiftKey || e.ctrlKey || e.altKey || e.metaKey);
+      return;
+    }
     if (e.code === 'Backspace' || e.code === 'Backquote') { e.preventDefault(); cycleBaseCamera(); return; }
     if (e.code === 'Space') {
       e.preventDefault();
@@ -2332,14 +3204,22 @@
       e.preventDefault();
       if (G.mode !== 'normal') { G.mode = 'normal'; refreshHUD(); }
       else if (G.cmdPage !== 'main') { G.cmdPage = 'main'; refreshHUD(); }
+      else {
+        // Cancel selected under-construction building (classic SC2 Esc cancel!)
+        const sel = getSelectedEntities();
+        const uc = sel.find(x => SPECS[x.kind].bldg && x.underConst);
+        if (uc) cancelBuilding(uc.id);
+      }
       return;
     }
-    const dm = /^Digit([1-6])$/.exec(e.code);
+    // Control Groups 1..9 & 0 (Supports BOTH Units & Buildings + SC2 Steal!)
+    const dm = /^Digit([0-9])$/.exec(e.code);
     if (dm) {
       e.preventDefault();
       const k = Number(dm[1]);
-      if (e.ctrlKey || e.altKey || e.metaKey) bindControlGroup(k, false);
-      else if (e.shiftKey) bindControlGroup(k, true);
+      if (e.altKey && e.shiftKey) bindControlGroup(k, true, true); // SC2 Steal & Add!
+      else if (e.ctrlKey || e.altKey || e.metaKey) bindControlGroup(k, false, false);
+      else if (e.shiftKey) bindControlGroup(k, true, false);
       else selectControlGroup(k);
       return;
     }
@@ -2361,13 +3241,19 @@
       if (slot) {
         e.preventDefault();
         if (slot.disabled) {
-          showKeyToast(T(`[${pressed}] ${slot.label}: Not ready / Insufficient resources`, `[${pressed}] ${slot.label}：资源/前置不足或冷却中`));
+          showKeyToast(T(`[${pressed}] ${slot.label}: Not ready / Insufficient resources`, `[${pressed}] ${slot.label}：资源/能量/前置不足或冷却中`));
           playSfx('attack');
           return;
         }
         flashCommandSlot(slot.idx);
         slot.fn();
         showKeyToast(`[${pressed}] ${slot.label}`);
+        return;
+      }
+      // Authentic Protoss [W] Select All Warp Gateways (when not consumed by a command card slot!)
+      if (hotkeyLayout === 'sc2' && pressed === 'W' && G.pFaction === 'conclave' && G.cmdPage === 'main') {
+        e.preventDefault();
+        selectAllWarpGates();
         return;
       }
       if (hotkeyLayout === 'sc2' && G.cmdPage === 'main' && (pressed === 'B' || pressed === 'V')) {
@@ -2383,7 +3269,11 @@
       }
     }
   });
-  window.addEventListener('keyup', e => { if (G) G.keys[e.code] = false; });
+  window.addEventListener('keyup', e => {
+    if (!G) return;
+    G.keys[e.code] = false;
+    G.altHeld = e.altKey;
+  });
 
   function toggleHotkeyModal(forceState) {
     const show = typeof forceState === 'boolean' ? forceState : hotkeyModal.classList.contains('hidden');
@@ -2412,6 +3302,12 @@
     refreshHUD();
     showKeyToast(edgeScrollEnabled ? T('Edge Scroll: ON', '屏幕边缘自动滚屏：开启') : T('Edge Scroll: OFF', '屏幕边缘自动滚屏：关闭'));
   };
+  const toggleBldgLabels = () => {
+    showBldgLabels = !showBldgLabels;
+    refreshHUD();
+    showKeyToast(showBldgLabels ? T('Building Labels: ON', '地图建筑名称：显示') : T('Building Labels: OFF', '地图建筑名称：隐藏'));
+  };
+  document.getElementById('btnBldgLabels').onclick = toggleBldgLabels;
   document.getElementById('btnEdgeScroll').onclick = toggleEdgeScroll;
   document.getElementById('btnHotkeyMode').onclick = toggleLayout;
   document.getElementById('btnMenuLayout').onclick = toggleLayout;
@@ -2422,6 +3318,7 @@
   modeBanner.onclick = () => { if (G) { G.mode = 'normal'; refreshHUD(); } };
   document.getElementById('btnAllArmy').onclick = () => { if (!G) return; G.selected = new Set(G.entities.filter(e => e.team === 'player' && !SPECS[e.kind].bldg && !SPECS[e.kind].worker).map(e => e.id)); G.activeSubgroupKind = null; G.cmdPage = 'main'; playSfx('select'); refreshHUD(); };
   document.getElementById('btnIdleWorker').onclick = () => selectIdleWorkerAction(false);
+  document.getElementById('btnWarpGates').onclick = () => selectAllWarpGates();
   document.getElementById('btnHome').onclick = () => cycleBaseCamera();
   document.getElementById('btnPanMode').onclick = () => { if (!G) return; G.panMode = !G.panMode; refreshHUD(); };
 
