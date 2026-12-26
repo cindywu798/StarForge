@@ -1,0 +1,96 @@
+name: ASC Maintenance (Xcode Cloud & TestFlight Status)
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Maintenance action to run'
+        required: true
+        default: 'check-review'
+        type: choice
+        options:
+          - check-review
+          - check-testers
+          - invite-external-tester
+          - invite-internal-users
+          - add-internal-testers
+          - disable-xcode-cloud
+          - check-xcode-cloud
+          - list-builds
+      bundle_id:
+        description: 'Target Bundle ID under account'
+        required: false
+        default: 'com.cindy.StarForge'
+        type: string
+      submission_id:
+        description: 'Optional Review Submission UUID (used with check-review)'
+        required: false
+        default: ''
+        type: string
+      tester_email:
+        description: 'Tester email(s), comma-separated for internal invites'
+        required: false
+        default: ''
+        type: string
+      build_version:
+        description: 'Target build number (used with invite-external-tester)'
+        required: false
+        default: '3'
+        type: string
+
+jobs:
+  asc-maintenance:
+    name: Run App Store Connect API Maintenance
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Stage App Store Connect API Key
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          KEY_PATH="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          printf '%s\n' "$ASC_API_KEY_P8" > "$KEY_PATH"
+          chmod 600 "$KEY_PATH"
+          echo "ASC_KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
+
+      - name: Run Maintenance Action
+        env:
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TARGET_BUNDLE="${{ inputs.bundle_id }}"
+          if [ "${{ inputs.action }}" = "check-review" ]; then
+            python3 scripts/asc_helper.py check-review "$TARGET_BUNDLE" "${{ inputs.submission_id }}" | tee /tmp/asc_review.log
+            python3 scripts/asc_helper.py list-builds "$TARGET_BUNDLE" | tee -a /tmp/asc_review.log
+            SUMMARY=$(grep -E "^(===|  App Name=|--- App Store Versions|  Version |    ReviewDetail |    Review Attachments|      - |--- Review Submissions|  Submission id=|    - Item id=|--- Direct Submission|  id=|=== TestFlight Builds|  - Build )" /tmp/asc_review.log || true)
+            CHECKED_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+            BODY=$(printf "Checked at: %s\nRun ID: %s\n\n\`\`\`text\n%s\n\`\`\`\n" "$CHECKED_AT" "${{ github.run_id }}" "$SUMMARY")
+            ISSUE_NUM=$(gh issue list --repo "${{ github.repository }}" --search "[ASC] Review Status Monitor in:title" --state open --json number --jq '.[0].number // empty')
+            if [ -n "$ISSUE_NUM" ]; then
+              gh issue edit "$ISSUE_NUM" --repo "${{ github.repository }}" --body "$BODY"
+            else
+              gh issue create --repo "${{ github.repository }}" --title "[ASC] Review Status Monitor" --body "$BODY"
+            fi
+          elif [ "${{ inputs.action }}" = "check-testers" ]; then
+            python3 scripts/asc_helper.py check-testers "$TARGET_BUNDLE"
+          elif [ "${{ inputs.action }}" = "invite-external-tester" ]; then
+            python3 scripts/asc_helper.py invite-external-tester "$TARGET_BUNDLE" "${{ inputs.tester_email }}" "${{ inputs.build_version }}"
+          elif [ "${{ inputs.action }}" = "invite-internal-users" ]; then
+            python3 scripts/asc_helper.py invite-internal-users "$TARGET_BUNDLE" "${{ inputs.tester_email }}"
+          elif [ "${{ inputs.action }}" = "add-internal-testers" ]; then
+            python3 scripts/asc_helper.py add-internal-testers "$TARGET_BUNDLE" "${{ inputs.tester_email }}"
+          else
+            python3 scripts/asc_helper.py "${{ inputs.action }}" "$TARGET_BUNDLE"
+            if [ "${{ inputs.action }}" != "list-builds" ]; then
+              python3 scripts/asc_helper.py list-builds "$TARGET_BUNDLE"
+            fi
+          fi
